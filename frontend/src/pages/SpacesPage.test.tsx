@@ -6,7 +6,7 @@ import type { PageResult, Space } from '../types'
 
 const mocks = vi.hoisted(() => ({ list: vi.fn(), buildings: vi.fn(), user: { role: 'ADMIN', prenom: 'Nadia', nom: 'Idrissi' } }))
 vi.mock('../api/spaceService', () => ({ spaceService: { list: mocks.list, buildings: mocks.buildings } }))
-vi.mock('../auth/AuthProvider', () => ({ useAuth: () => ({ user: mocks.user }) }))
+vi.mock('../auth/authState', () => ({ useAuth: () => ({ user: mocks.user }) }))
 
 const space: Space = { id: 1, code: 'SAL-A101', nom: 'Salle A101', type: 'CLASSROOM', capacite: 40,
   batiment: { id: 1, nom: 'Bâtiment A' }, etage: 1, description: null, statut: 'ACTIVE', archive: false, reservable: true }

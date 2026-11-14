@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { ArrowDown, ArrowLeft, ArrowRight, Building2, ChevronDown, CircleCheck, Clock3, DoorOpen, Plus, Search, SlidersHorizontal } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
 import { ApiError } from '../api/http'
-import { useAuth } from '../auth/AuthProvider'
+import { useAuth } from '../auth/authState'
 import { spaceService, type SpaceFilters } from '../api/spaceService'
 import type { Building, PageResult, Space, SpaceStatus, SpaceType } from '../types'
 
@@ -54,7 +54,10 @@ export function SpacesPage() {
       </section>
       {(location.state as { notice?: string } | null)?.notice && <div className="form-success page-notice" role="status">{(location.state as { notice: string }).notice}</div>}
       <div className="results-heading"><div><strong>{result?.totalElements ?? '—'}</strong> espace{result?.totalElements === 1 ? '' : 's'}<span className="results-context">{hasFilters ? ' correspondant à votre recherche' : ' dans le catalogue'}</span></div><span className="sort-note"><ArrowDown size={14}/> Nom A–Z</span></div>
-      {loading && <div className="state-card" role="status"><span className="spinner"/>Chargement des espaces…</div>}
+      {loading && <div className="spaces-loading" role="status" aria-label="Chargement du catalogue">
+        {Array.from({ length: 3 }, (_, index) => <div className="space-skeleton" key={index} aria-hidden="true"><span/><span/><span/><span/></div>)}
+        <span className="sr-only">Chargement des espaces…</span>
+      </div>}
       {!loading && error && <div className="state-card state-error" role="alert"><strong>Le catalogue est indisponible</strong><span>{error}</span><button className="button button-secondary" onClick={() => setReloadKey(current => current + 1)}>Réessayer</button></div>}
       {!loading && !error && result?.content.length === 0 && <div className="state-card empty-state"><span className="empty-icon"><DoorOpen size={24}/></span><strong>{hasFilters ? 'Aucun résultat pour ces filtres' : 'Aucun espace dans le catalogue'}</strong><span>{hasFilters ? 'Essayez d’élargir votre recherche ou de réinitialiser les filtres.' : 'Les espaces apparaîtront ici lorsqu’ils auront été enregistrés.'}</span>{hasFilters && <button className="button button-secondary" onClick={reset}>Réinitialiser les filtres</button>}</div>}
       {!loading && !error && Boolean(result?.content.length) && <>

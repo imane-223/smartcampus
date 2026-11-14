@@ -1,6 +1,9 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
-import { useAuth } from './auth/AuthProvider'
+import { AuthProvider } from './auth/AuthContext'
+import { useAuth } from './auth/authState'
+import { ProtectedRoute } from './auth/ProtectedRoute'
 import { AppShell } from './components/AppShell'
+import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
 import { SpaceFormPage } from './pages/SpaceFormPage'
 import { SpacesPage } from './pages/SpacesPage'
@@ -11,14 +14,18 @@ function AdminOnly({ children }: { children: React.ReactNode }) {
 }
 
 export function App() {
-  const { user, loading } = useAuth()
-  if (loading) return <div className="boot-loading"><span className="spinner"/>Chargement de votre session…</div>
-  if (!user) return <LoginPage />
-  return <Routes><Route element={<AppShell/>}>
-    <Route path="/" element={<Navigate to="/espaces" replace/>}/>
-    <Route path="/espaces" element={<SpacesPage/>}/>
-    <Route path="/espaces/nouveau" element={<AdminOnly><SpaceFormPage/></AdminOnly>}/>
-    <Route path="/espaces/:id/modifier" element={<AdminOnly><SpaceFormPage/></AdminOnly>}/>
-    <Route path="*" element={<Navigate to="/espaces" replace/>}/>
-  </Route></Routes>
+  return (
+    <AuthProvider>
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
+        <Route element={<ProtectedRoute><AppShell /></ProtectedRoute>}>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/espaces" element={<SpacesPage />} />
+          <Route path="/espaces/nouveau" element={<AdminOnly><SpaceFormPage /></AdminOnly>} />
+          <Route path="/espaces/:id/modifier" element={<AdminOnly><SpaceFormPage /></AdminOnly>} />
+        </Route>
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </AuthProvider>
+  )
 }
