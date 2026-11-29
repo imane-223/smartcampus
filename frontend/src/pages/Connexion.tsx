@@ -1,0 +1,87 @@
+import { useState, type FormEvent } from 'react'
+import { Navigate, useLocation } from 'react-router-dom'
+import { ErreurApi, messageDe } from '../api/client'
+import { Alerte, Champ, TitrePage } from '../composants/commun'
+import { LogoEnsa, LogoUsms } from '../composants/Identite'
+import { useSession } from '../session/Session'
+
+export function Connexion() {
+  const { etat, connecter } = useSession()
+  const emplacement = useLocation()
+  const [courriel, setCourriel] = useState('')
+  const [motDePasse, setMotDePasse] = useState('')
+  const [erreur, setErreur] = useState<ErreurApi | string>()
+  const [envoi, setEnvoi] = useState(false)
+
+  if (etat.statut === 'connecte') {
+    const origine = (emplacement.state as { depuis?: string } | null)?.depuis
+    return <Navigate to={origine ?? '/'} replace />
+  }
+
+  async function soumettre(evenement: FormEvent) {
+    evenement.preventDefault()
+    setErreur(undefined)
+    setEnvoi(true)
+    try {
+      await connecter(courriel, motDePasse)
+    } catch (e) {
+      // Le message vient du serveur, identique que le compte existe ou non : on l'affiche tel quel.
+      setErreur(e instanceof ErreurApi ? e : messageDe(e))
+    } finally {
+      setEnvoi(false)
+    }
+  }
+
+  const champs = erreur instanceof ErreurApi ? erreur : undefined
+
+  return (
+    <main className="page-connexion">
+      <header className="entete connexion-entete">
+        <LogoEnsa />
+        <strong className="marque">SmartCampus</strong>
+        <LogoUsms />
+      </header>
+      <div className="connexion-corps">
+        <section className="connexion-campus" aria-label="Services du campus">
+          <div className="connexion-introduction">
+            <p className="institution">ENSA Khouribga · Université Sultan Moulay Slimane</p>
+            <p className="promesse">Votre campus<br />au quotidien.</p>
+            <p>Consultez les espaces, suivez vos demandes de réservation et retrouvez les annonces du campus.</p>
+          </div>
+        </section>
+        <div className="carte carte-connexion">
+        <TitrePage sousTitre="Utilisez votre adresse institutionnelle.">Connexion</TitrePage>
+        {/* Un vrai formulaire : la touche Entrée le soumet depuis n'importe quel champ. */}
+        <form onSubmit={soumettre} noValidate>
+          <Alerte>{erreur && !champs?.champs.length ? (typeof erreur === 'string' ? erreur : erreur.message) : null}</Alerte>
+          <Champ
+            libelle="Courriel"
+            type="email"
+            placeholder="prenom.nom@usms.ma"
+            name="courriel"
+            autoComplete="username"
+            required
+            autoFocus
+            value={courriel}
+            onChange={(e) => setCourriel(e.target.value)}
+            erreur={champs?.champ('courriel')}
+          />
+          <Champ
+            libelle="Mot de passe"
+            type="password"
+            name="motDePasse"
+            autoComplete="current-password"
+            required
+            value={motDePasse}
+            onChange={(e) => setMotDePasse(e.target.value)}
+            erreur={champs?.champ('motDePasse')}
+          />
+          <button type="submit" className="bouton principal large" disabled={envoi}>
+            {envoi ? 'Connexion…' : 'Se connecter'}
+          </button>
+        </form>
+      </div>
+      </div>
+    </main>
+  )
+}
