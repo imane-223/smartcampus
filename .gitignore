@@ -44,3 +44,17 @@ frontend/dist/
 frontend/.env
 frontend/.env.local
 
+
+### Terraform ###
+**/.terraform/
+*.tfstate
+*.tfstate.*
+tfplan*
+*.tfplan
+*.tfvars
+*.tfvars.json
+crash.log
+
+
+hs_err_pid*.log
+replay_pid*.log
