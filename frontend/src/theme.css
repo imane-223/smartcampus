@@ -223,3 +223,8 @@
 .application .accueil-hero .titre-nom { --clair: #7cc4ff; --pale: #e3f3ff; background: linear-gradient(90deg, var(--clair), var(--pale)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .application.role-enseignant .accueil-hero .titre-nom { --clair: #ff9f2e; --pale: #ffdfae; }
 .application.role-etudiant .accueil-hero .titre-nom { --clair: #5ee0a5; --pale: #d9ffec; }
+
+/* Confirmation de déconnexion */
+.confirmation { width: min(26rem, calc(100% - 2rem)); border: 0; border-top: 6px solid var(--nav-fond); border-radius: var(--rayon); padding: 1.5rem; text-align: center; color: var(--texte); box-shadow: 0 20px 60px rgb(10 30 55 / 30%); }
+.confirmation::backdrop { background: rgb(15 35 60 / 55%); }
+.confirmation div { display: flex; flex-wrap: wrap; justify-content: center; gap: .8rem; margin-top: 1.2rem; }

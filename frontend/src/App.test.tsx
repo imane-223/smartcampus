@@ -104,6 +104,8 @@ describe('navigation selon le rôle', () => {
     rendre(<App />, '/')
 
     await utilisateur.click(await screen.findByRole('button', { name: 'Se déconnecter' }))
+    expect(simulation.vers('POST', '/api/auth/logout')).toHaveLength(0)
+    await utilisateur.click(screen.getByRole('button', { name: 'Oui, me déconnecter' }))
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Connexion' })).toBeInTheDocument()
     expect(simulation.vers('POST', '/api/auth/logout')).toHaveLength(1)
