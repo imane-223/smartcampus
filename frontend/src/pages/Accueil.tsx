@@ -40,7 +40,7 @@ export function Accueil() {
           <p className="institution">ENSA Khouribga</p>
           <TitrePage sousTitre="Retrouvez les espaces, vos réservations et la vie du campus.">{`Bonjour ${utilisateur.prenom}`}</TitrePage>
         </div>
-        <Link className="bouton principal" to="/espaces">Chercher un espace <span aria-hidden="true">→</span></Link>
+        <Link className="bouton principal" to="/espaces">Chercher un espace <span aria-hidden="true"></span></Link>
       </section>
 
       {admin && <SyntheseAdministration />}
