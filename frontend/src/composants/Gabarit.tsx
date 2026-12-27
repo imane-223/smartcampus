@@ -5,6 +5,7 @@ import { LIBELLE_ROLE, type Role } from '../api/types'
 import { useSession } from '../session/Session'
 import { Alerte, Chargement } from './commun'
 import { LogoEnsa, LogoUsms } from './Identite'
+import { Avatar } from './PhotoProfil'
 import { Vitrine } from '../pages/Vitrine'
 
 const navigation = [
@@ -115,7 +116,7 @@ export function Gabarit() {
         <div className="entete-compte">
           {!force && <Link className="bouton secondaire bouton-notifs" to="/notifications">Notifications</Link>}
           <Link to="/compte" className="profil-entete">
-            <span aria-hidden="true" className="avatar">{initiales}</span>
+            <Avatar id={utilisateur.id} initiales={initiales} />
             <span className="identite-compte">
               <strong>{utilisateur.prenom} {utilisateur.nom}</strong>
               <small>{LIBELLE_ROLE[utilisateur.role]}</small>

@@ -15,16 +15,17 @@ import { messageDe } from '../api/client'
  * Titre de page. Met à jour le titre de l'onglet et reçoit le focus à l'arrivée sur la page,
  * pour qu'un lecteur d'écran annonce le changement de page d'une application sans rechargement.
  */
-export function TitrePage({ children, sousTitre }: { children: string; sousTitre?: ReactNode }) {
+export function TitrePage({ children, nom, sousTitre }: { children: string; nom?: string; sousTitre?: ReactNode }) {
   const ref = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
-    document.title = `${children} — SmartCampus`
+    document.title = `${nom ? `${children} ${nom}` : children} — SmartCampus`
     ref.current?.focus()
-  }, [children])
+  }, [children, nom])
   return (
     <header className="titre-page">
       <h1 ref={ref} tabIndex={-1}>
         {children}
+        {nom && <> <span className="titre-nom">{nom}</span></>}
       </h1>
       {sousTitre && <p className="sous-titre">{sousTitre}</p>}
     </header>

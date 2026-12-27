@@ -188,3 +188,38 @@
 /* Page Espaces : sans photos, pour alléger */
 .application .carte-espace { padding: 1.2rem; border-top: 4px solid var(--nav-fond); }
 .application .carte-espace::before { display: none; }
+
+/* Photo de profil */
+.avatar { overflow: hidden; }
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+.photo-profil { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+.photo-profil h2, .photo-profil p { width: 100%; margin: 0; }
+.photo-profil .avatar { width: 6rem; height: 6rem; font-size: 1.8rem; }
+.photo-profil label:focus-within { outline: 3px solid var(--focus); outline-offset: 3px; }
+
+/* Mon compte : avatar rond et carte de présentation à droite */
+.photo-profil .avatar { flex: 0 0 6rem; border-radius: 50%; }
+.compte-grille { display: grid; grid-template-columns: minmax(0, 34rem) minmax(0, 1fr); gap: 1.5rem; align-items: stretch; }
+.compte-grille .formulaire-etroit { max-width: none; margin-inline: 0; }
+.application .compte-presentation { padding: 0; overflow: hidden; display: flex; flex-direction: column; border-bottom: 5px solid var(--nav-fond); }
+.compte-presentation img { flex: 1 1 16rem; min-height: 16rem; height: 0; width: 100%; object-fit: cover; }
+.compte-presentation div { padding: 1.5rem; }
+.compte-presentation h2 { color: var(--role); }
+.compte-presentation li { margin-bottom: .4rem; }
+.compte-presentation li::marker { color: var(--role); }
+@media (max-width: 64rem) { .compte-grille { grid-template-columns: minmax(0, 1fr); } .compte-presentation img { flex: none; height: 16rem; } }
+
+/* Voile coloré sur la photo, et bloc photo de profil centré */
+.compte-presentation .compte-photo { display: block; flex: 1 1 16rem; min-height: 16rem; background-position: center; background-size: cover; --voile: rgb(23 74 126 / 45%); }
+.application.role-enseignant .compte-photo { --voile: rgb(242 140 40 / 40%); }
+.application.role-etudiant .compte-photo { --voile: rgb(36 115 79 / 45%); }
+.photo-profil { flex-direction: column; justify-content: center; text-align: center; }
+@media (max-width: 64rem) { .compte-presentation .compte-photo { flex: none; height: 16rem; } }
+
+/* Nom de la personne connectée, d'une autre couleur que « Bonjour » */
+.application .accueil-hero .titre-nom { color: #ffc46b; }
+
+/* Nom complet en dégradé clair de la couleur du rôle */
+.application .accueil-hero .titre-nom { --clair: #7cc4ff; --pale: #e3f3ff; background: linear-gradient(90deg, var(--clair), var(--pale)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.application.role-enseignant .accueil-hero .titre-nom { --clair: #ff9f2e; --pale: #ffdfae; }
+.application.role-etudiant .accueil-hero .titre-nom { --clair: #5ee0a5; --pale: #d9ffec; }
