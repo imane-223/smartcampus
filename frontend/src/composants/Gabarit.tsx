@@ -5,6 +5,7 @@ import { LIBELLE_ROLE, type Role } from '../api/types'
 import { useSession } from '../session/Session'
 import { Alerte, Chargement } from './commun'
 import { LogoEnsa, LogoUsms } from './Identite'
+import { Vitrine } from '../pages/Vitrine'
 
 const navigation = [
   { href: '/', nom: 'Accueil', icone: '⌂', end: true },
@@ -49,11 +50,15 @@ export function Gabarit() {
   const [sortie, setSortie] = useState(false)
   const [erreur, setErreur] = useState<string>()
   const boutonMenu = useRef<HTMLButtonElement>(null)
+  // Après une déconnexion, on revient à la connexion et non à la page publique.
+  const dejaConnecte = useRef(false)
+  if (etat.statut === 'connecte') dejaConnecte.current = true
 
   if (etat.statut === 'chargement') {
     return <Chargement libelle="Ouverture de la session…" />
   }
   if (etat.statut === 'anonyme') {
+    if (emplacement.pathname === '/' && !dejaConnecte.current) return <Vitrine />
     return <Navigate to="/connexion" replace state={{ depuis: emplacement.pathname }} />
   }
 
@@ -84,7 +89,7 @@ export function Gabarit() {
 
   return (
     <div
-      className={`application${ouvert ? ' menu-ouvert' : ''}${force ? ' acces-limite' : ''}`}
+      className={`application role-${utilisateur.role.toLowerCase()}${ouvert ? ' menu-ouvert' : ''}${force ? ' acces-limite' : ''}`}
       onKeyDown={(e) => {
         if (e.key === 'Escape' && ouvert) {
           fermerMenu()

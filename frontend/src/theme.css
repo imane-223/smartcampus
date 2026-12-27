@@ -1,0 +1,124 @@
+/* Identité SmartCampus : bleu, orange, vert. Importé après styles.css.
+   Photo facultative : public/identite/campus.jpg */
+:root {
+  --marine: #174a7e; --marine-clair: #1f5c99; --accent: #174a7e; --accent-fonce: #123c68;
+  --orange: #f28c28; --vert: #32966b; --rayon: 1.1rem; --rayon-champ: .7rem;
+  --nav-fond: #174a7e; --nav-texte: #fff; --nav-survol: #1f5c99; --role: #174a7e;
+}
+.role-enseignant { --nav-fond: #f28c28; --nav-texte: #1d1406; --nav-survol: #ffa64d; --role: #8a4706; --accent: #8a4706; --accent-fonce: #8a4706; --marine: #6f3a08; }
+.role-etudiant { --nav-fond: #24734f; --nav-survol: #2b855c; --role: #1f6646; --accent: #1f6646; --accent-fonce: #1f6646; --marine: #174f37; }
+
+.application .sidebar { background: var(--nav-fond); color: var(--nav-texte); }
+.application .titre-navigation, .application .liste-navigation a { color: var(--nav-texte); }
+.application .liste-navigation a { transition: background-color .2s; }
+.application .liste-navigation a:hover { background: var(--nav-survol); }
+.application .liste-navigation a[aria-current="page"] { background: #fff; color: var(--role); }
+.application .liste-navigation a:focus-visible { outline-color: var(--nav-texte); }
+.application .entete { border-bottom: 3px solid var(--nav-fond); }
+
+.page-connexion .connexion-campus {
+  background: linear-gradient(155deg, rgb(23 74 126 / 94%), rgb(23 74 126 / 70%)),
+    url('/identite/campus.jpg') center / cover, #174a7e;
+  border-bottom: .5rem solid var(--orange);
+}
+.page-connexion .promesse { font-size: clamp(2rem, 1.4rem + 2.2vw, 3.4rem); letter-spacing: -.03em; line-height: 1.12; }
+.page-connexion input:not([type="checkbox"]) { min-height: 3rem; }
+.page-connexion .bouton.principal { background: var(--orange); border-color: var(--orange); color: #1d1406; font-weight: 750; border-radius: var(--rayon-champ); }
+.page-connexion .bouton.principal:hover:not(:disabled) { background: #ffa64d; }
+.afficher-mdp { display: flex; align-items: center; gap: .5rem; margin-bottom: 1rem; }
+.afficher-mdp input { accent-color: var(--marine); width: 1.1rem; height: 1.1rem; }
+
+/* Page d'accueil publique */
+.vitrine { min-height: 100dvh; background: #fff; }
+.vitrine-entete { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem clamp(1rem, 5vw, 4rem); }
+.vitrine-entete strong { font-size: 1.3rem; color: #174a7e; margin-inline-end: auto; }
+.vitrine-hero { color: #fff; padding: clamp(3.5rem, 10vw, 8rem) clamp(1rem, 7vw, 6rem);
+  background: linear-gradient(100deg, rgb(23 74 126 / 95%), rgb(23 74 126 / 60%)), url('/identite/campus.jpg') center / cover, #174a7e;
+  border-bottom: .6rem solid var(--orange); }
+.vitrine-hero h1 { max-width: 18ch; font-size: clamp(2.2rem, 1.4rem + 3.4vw, 4.2rem); line-height: 1.1; }
+.vitrine-hero p { max-width: 46ch; margin-bottom: 1.8rem; }
+.vitrine-bouton { display: inline-block; padding: .9rem 2rem; border-radius: var(--rayon-champ); background: var(--orange); color: #1d1406; font-weight: 750; text-decoration: none; }
+.vitrine-bouton:hover { background: #ffa64d; }
+.vitrine-services { list-style: none; margin: 0; padding: 2.5rem clamp(1rem, 7vw, 6rem); display: grid; gap: 1.5rem 2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+.vitrine-services li { border-top: 4px solid var(--vert); padding-top: 1rem; }
+.vitrine-services h2 { color: #174a7e; }
+
+/* Icônes du menu : le caractère d'origine reste dans la page, seul son dessin change. */
+.liste-navigation .icone-nav { font-size: 0; display: inline-grid; place-items: center; width: 1.4rem; flex: none; }
+.liste-navigation .icone-nav::before { content: ""; width: 1.2rem; height: 1.2rem; background: currentColor; -webkit-mask: var(--icone) center / contain no-repeat; mask: var(--icone) center / contain no-repeat; }
+.liste-navigation a[href="/"] { --icone: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M3%2011l9-8%209%208M5%2010v11h14V10%27/%3E%3C/svg%3E"); }
+.liste-navigation a[href="/espaces"] { --icone: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%204h6v6H4zM14%204h6v6h-6zM4%2014h6v6H4zM14%2014h6v6h-6z%27/%3E%3C/svg%3E"); }
+.liste-navigation a[href="/reservations"] { --icone: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%206h16v15H4zM4%2010h16M8%203v5M16%203v5%27/%3E%3C/svg%3E"); }
+.liste-navigation a[href="/signalements"] { --icone: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%203l10%2018H2zM12%2010v5M12%2018h0%27/%3E%3C/svg%3E"); }
+.liste-navigation a[href="/annonces"] { --icone: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M3%2011v3h4l9%205V6L7%2011zM7%2014l1%206h3%27/%3E%3C/svg%3E"); }
+.liste-navigation a[href="/admin/tableau-de-bord"] { --icone: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%2021V11M12%2021V3M20%2021v-7%27/%3E%3C/svg%3E"); }
+.liste-navigation a[href="/admin/espaces"] { --icone: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M5%2021V3h14v18M3%2021h18M9%208h2M13%208h2M9%2013h2M13%2013h2%27/%3E%3C/svg%3E"); }
+.liste-navigation a[href="/admin/catalogue"] { --icone: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%206h16M4%2012h16M4%2018h16%27/%3E%3C/svg%3E"); }
+.liste-navigation a[href="/admin/reservations"] { --icone: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%206h16v15H4zM4%2010h16M8%203v5M16%203v5%27/%3E%3C/svg%3E"); }
+.liste-navigation a[href="/admin/blocages"] { --icone: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%203a9%209%200%20100%2018%209%209%200%20000-18zM6%206l12%2012%27/%3E%3C/svg%3E"); }
+.liste-navigation a[href="/admin/comptes"] { --icone: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M9%2011a4%204%200%20100-8%204%204%200%20000%208zM2%2021c0-8%2014-8%2014%200M17%204a4%204%200%20010%207M18%2014c3%201%204%203%204%207%27/%3E%3C/svg%3E"); }
+.liste-navigation a[href="/admin/annonces"] { --icone: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M3%2011v3h4l9%205V6L7%2011zM7%2014l1%206h3%27/%3E%3C/svg%3E"); }
+.liste-navigation a[href="/admin/parametres"] { --icone: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%207h10M18%207h2M4%2017h2M10%2017h10M16%204v6M8%2014v6%27/%3E%3C/svg%3E"); }
+
+/* Cartes, statistiques et tableaux */
+.application .carte { border-radius: var(--rayon); }
+.application a.carte { transition: transform .2s, box-shadow .2s; }
+.application a.carte:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgb(23 74 126 / 14%); border-color: var(--role); }
+.application .carte-stat { border-top: 4px solid var(--nav-fond); }
+.application .carte-stat > strong { color: var(--role); font-size: 2.4rem; }
+.application .raccourci > span { color: var(--role); }
+.application thead th { background: var(--role); color: #fff; }
+.application tbody tr:hover { background: rgb(23 74 126 / 6%); }
+.application .accueil-hero .institution { color: var(--role); }
+@media (prefers-reduced-motion: reduce) { .application a.carte { transition: none; } .application a.carte:hover { transform: none; } }
+
+/* Logos plus lisibles (le PNG de l'ENSA a de larges marges transparentes) */
+.logo-ensa { width: 5.5rem; height: 3.6rem; max-width: none; object-fit: cover; }
+.logo-usms { height: 3.6rem; max-width: 7rem; }
+@media (max-width: 36rem) {
+  .logo-ensa { width: 3.8rem; height: 2.5rem; }
+  .logo-usms { height: 2.4rem; max-width: 4.6rem; }
+}
+
+/* Icône visible sur le lien actif */
+.application .liste-navigation a .icone-nav { color: inherit; }
+
+/* Tableau de bord aux couleurs de l'identité */
+.application { --statistiques-encre: #174a7e; --statistiques-bleu: #174a7e; --statistiques-turquoise: #24734f; }
+.application .statistiques-indicateur.stat-volume { background: #174a7e; border-color: #174a7e; --indicateur-teinte: #f28c28; }
+.application .statistiques-indicateur.stat-attente { --indicateur-teinte: #f28c28; }
+.application .statistiques-indicateur.stat-prochaines { --indicateur-teinte: #32966b; }
+.application .statistiques-colonne:not([data-zero="true"]) > span { background: #32966b; }
+.application .statistiques-barre > span { background: #32966b; }
+.application .statistiques-colonne[aria-pressed="true"]:not([data-zero="true"]) > span,
+.application .statistiques-colonne:focus-visible:not([data-zero="true"]) > span { background: #174a7e; }
+
+/* Photos du campus */
+.vitrine-hero { min-height: 34rem; background: linear-gradient(90deg, rgb(15 52 90 / 94%) 0%, rgb(15 52 90 / 72%) 40%, rgb(15 52 90 / 8%) 75%), url('/identite/campus.jpg') center / cover, #174a7e; }
+@media (max-width: 52rem) { .vitrine-hero { background: linear-gradient(rgb(15 52 90 / 82%), rgb(15 52 90 / 82%)), url('/identite/campus.jpg') center / cover, #174a7e; } }
+.page-connexion .connexion-campus { background: linear-gradient(rgb(23 74 126 / 78%), rgb(15 52 90 / 88%)), url('/identite/allee.jpg') center / cover, #174a7e; }
+.vitrine-photos { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); padding: 0 clamp(1rem, 7vw, 6rem) 3rem; }
+.vitrine-photos img { width: 100%; height: 15rem; object-fit: cover; border-radius: var(--rayon); }
+
+/* Grande photo affichée près de sa taille réelle, pour rester nette */
+.vitrine-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 44rem); column-gap: 3rem; align-content: center; background: #174a7e; min-height: 0; padding-block: 3.5rem; }
+.vitrine-hero > * { grid-column: 1; justify-self: start; }
+.vitrine-hero::after { content: ""; grid-column: 2; grid-row: 1 / span 3; align-self: center; aspect-ratio: 621 / 345; background: url('/identite/campus.jpg') center / cover; border-radius: var(--rayon); }
+@media (max-width: 64rem) {
+  .vitrine-hero { grid-template-columns: minmax(0, 1fr); background: #174a7e; }
+  .vitrine-hero::after { grid-column: 1; grid-row: auto; width: 100%; margin-top: 2rem; }
+}
+
+/* Grande photo sur toute la hauteur et 62 % de la largeur, fondue dans le bleu */
+.vitrine-hero { position: relative; grid-template-columns: minmax(0, 1fr); min-height: 36rem; }
+.vitrine-hero > * { position: relative; z-index: 1; grid-column: 1; }
+.vitrine-hero::after { position: absolute; z-index: 0; inset: 0 0 0 auto; width: 62%; aspect-ratio: auto; margin: 0; border-radius: 0; grid-column: auto; grid-row: auto;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 30%); mask-image: linear-gradient(90deg, transparent, #000 30%); }
+@media (max-width: 64rem) {
+  .vitrine-hero { min-height: 0; }
+  .vitrine-hero::after { position: static; width: 100%; aspect-ratio: 621 / 345; margin-top: 2rem; -webkit-mask-image: none; mask-image: none; border-radius: var(--rayon); }
+}
+
+/* Correctif : la photo doit occuper toute la hauteur du bandeau */
+.vitrine-hero::after { align-self: stretch; height: 100%; }
+@media (max-width: 64rem) { .vitrine-hero::after { height: auto; } }
