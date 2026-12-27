@@ -228,3 +228,9 @@
 .confirmation { width: min(26rem, calc(100% - 2rem)); border: 0; border-top: 6px solid var(--nav-fond); border-radius: var(--rayon); padding: 1.5rem; text-align: center; color: var(--texte); box-shadow: 0 20px 60px rgb(10 30 55 / 30%); }
 .confirmation::backdrop { background: rgb(15 35 60 / 55%); }
 .confirmation div { display: flex; flex-wrap: wrap; justify-content: center; gap: .8rem; margin-top: 1.2rem; }
+
+/* Logos agrandis */
+@media (min-width: 36.01rem) {
+  .logo-ensa { width: 7rem; height: 4.5rem; }
+  .logo-usms { height: 4.5rem; max-width: 8.5rem; }
+}
