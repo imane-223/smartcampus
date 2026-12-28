@@ -22,7 +22,7 @@ describe('navigation selon le rôle', () => {
     simulerApi({ ...sessionDe(SALMA), ...accueil, 'GET /api/reservations/miennes': vide })
     rendre(<App />, '/')
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Bonjour Salma' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Bonjour Salma Bennani' })).toBeInTheDocument()
     const navigation = screen.getByRole('navigation', { name: 'Navigation principale' })
     expect(within(navigation).getAllByRole('link').map((l) => l.textContent?.replace(/^./u, ''))).toEqual([
       'Accueil',
@@ -40,7 +40,7 @@ describe('navigation selon le rôle', () => {
     simulerApi({ ...sessionDe(ADMIN), ...accueil, 'GET /api/reservations/miennes': vide })
     rendre(<App />, '/')
 
-    await screen.findByRole('heading', { level: 1, name: 'Bonjour Nadia' })
+    await screen.findByRole('heading', { level: 1, name: 'Bonjour Nadia Tazi' })
     const navigation = screen.getByRole('navigation', { name: 'Navigation principale' })
     expect(within(navigation).getAllByRole('link').map((l) => l.textContent?.replace(/^./u, ''))).toEqual([
       'Accueil',
@@ -64,7 +64,7 @@ describe('navigation selon le rôle', () => {
     simulerApi({ ...sessionDe(SALMA), ...accueil, 'GET /api/reservations/miennes': vide })
     rendre(<App />, '/admin/blocages')
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Bonjour Salma' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Bonjour Salma Bennani' })).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Blocages de maintenance' })).not.toBeInTheDocument()
   })
 
@@ -85,7 +85,7 @@ describe('navigation selon le rôle', () => {
     })
     const utilisateur = userEvent.setup()
     rendre(<App />, '/')
-    await screen.findByRole('heading', { level: 1, name: 'Bonjour Salma' })
+    await screen.findByRole('heading', { level: 1, name: 'Bonjour Salma Bennani' })
 
     await utilisateur.click(within(screen.getByRole('navigation', { name: 'Navigation principale' })).getByRole('link', { name: 'Espaces' }))
 
@@ -104,6 +104,8 @@ describe('navigation selon le rôle', () => {
     rendre(<App />, '/')
 
     await utilisateur.click(await screen.findByRole('button', { name: 'Se déconnecter' }))
+    expect(simulation.vers('POST', '/api/auth/logout')).toHaveLength(0)
+    await utilisateur.click(screen.getByRole('button', { name: 'Oui, me déconnecter' }))
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Connexion' })).toBeInTheDocument()
     expect(simulation.vers('POST', '/api/auth/logout')).toHaveLength(1)

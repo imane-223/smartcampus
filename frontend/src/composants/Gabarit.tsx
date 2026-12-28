@@ -5,6 +5,8 @@ import { LIBELLE_ROLE, type Role } from '../api/types'
 import { useSession } from '../session/Session'
 import { Alerte, Chargement } from './commun'
 import { LogoEnsa, LogoUsms } from './Identite'
+import { Avatar } from './PhotoProfil'
+import { Vitrine } from '../pages/Vitrine'
 
 const navigation = [
   { href: '/', nom: 'Accueil', icone: '⌂', end: true },
@@ -47,13 +49,18 @@ export function Gabarit() {
   const emplacement = useLocation()
   const [ouvert, setOuvert] = useState(false)
   const [sortie, setSortie] = useState(false)
+  const [confirmer, setConfirmer] = useState(false)
   const [erreur, setErreur] = useState<string>()
   const boutonMenu = useRef<HTMLButtonElement>(null)
+  // Après une déconnexion, on revient à la connexion et non à la page publique.
+  const dejaConnecte = useRef(false)
+  if (etat.statut === 'connecte') dejaConnecte.current = true
 
   if (etat.statut === 'chargement') {
     return <Chargement libelle="Ouverture de la session…" />
   }
   if (etat.statut === 'anonyme') {
+    if (emplacement.pathname === '/' && !dejaConnecte.current) return <Vitrine />
     return <Navigate to="/connexion" replace state={{ depuis: emplacement.pathname }} />
   }
 
@@ -84,7 +91,7 @@ export function Gabarit() {
 
   return (
     <div
-      className={`application${ouvert ? ' menu-ouvert' : ''}${force ? ' acces-limite' : ''}`}
+      className={`application role-${utilisateur.role.toLowerCase()}${ouvert ? ' menu-ouvert' : ''}${force ? ' acces-limite' : ''}`}
       onKeyDown={(e) => {
         if (e.key === 'Escape' && ouvert) {
           fermerMenu()
@@ -110,19 +117,39 @@ export function Gabarit() {
         <div className="entete-compte">
           {!force && <Link className="bouton secondaire bouton-notifs" to="/notifications">Notifications</Link>}
           <Link to="/compte" className="profil-entete">
-            <span aria-hidden="true" className="avatar">{initiales}</span>
+            <Avatar id={utilisateur.id} initiales={initiales} />
             <span className="identite-compte">
               <strong>{utilisateur.prenom} {utilisateur.nom}</strong>
               <small>{LIBELLE_ROLE[utilisateur.role]}</small>
             </span>
             <span className="sr-seulement">Mon compte</span>
           </Link>
-          <button type="button" className="bouton secondaire deconnexion" disabled={sortie} onClick={() => void quitter()}>
+          <button type="button" className="bouton secondaire deconnexion" disabled={sortie} onClick={() => setConfirmer(true)}>
             {sortie ? 'Déconnexion…' : 'Se déconnecter'}
           </button>
         </div>
         <LogoUsms />
       </header>
+
+      {confirmer && (
+        <dialog
+          className="confirmation" aria-labelledby="titre-confirmation" onCancel={() => setConfirmer(false)}
+          ref={(d) => {
+            if (d && !d.open) {
+              if (d.showModal) d.showModal()
+              else d.setAttribute('open', '')
+            }
+          }}
+        >
+          <h2 id="titre-confirmation">Voulez-vous vous déconnecter ?</h2>
+          <div>
+            <button type="button" className="bouton secondaire" autoFocus onClick={() => setConfirmer(false)}>Annuler</button>
+            <button type="button" className="bouton principal" onClick={() => { setConfirmer(false); void quitter() }}>
+              Oui, me déconnecter
+            </button>
+          </div>
+        </dialog>
+      )}
 
       {!force && (
         <aside className="sidebar" id="navigation">

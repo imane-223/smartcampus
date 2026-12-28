@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Navigate, useLocation } from 'react-router-dom'
+import { Link, Navigate, useLocation } from 'react-router-dom'
 import { ErreurApi, messageDe } from '../api/client'
 import { Alerte, Champ, TitrePage } from '../composants/commun'
 import { LogoEnsa, LogoUsms } from '../composants/Identite'
@@ -12,6 +12,7 @@ export function Connexion() {
   const [motDePasse, setMotDePasse] = useState('')
   const [erreur, setErreur] = useState<ErreurApi | string>()
   const [envoi, setEnvoi] = useState(false)
+  const [visible, setVisible] = useState(false)
 
   if (etat.statut === 'connecte') {
     const origine = (emplacement.state as { depuis?: string } | null)?.depuis
@@ -45,7 +46,7 @@ export function Connexion() {
         <section className="connexion-campus" aria-label="Services du campus">
           <div className="connexion-introduction">
             <p className="institution">ENSA Khouribga · Université Sultan Moulay Slimane</p>
-            <p className="promesse">Votre campus<br />au quotidien.</p>
+            <p className="promesse">Une université connectée,<br />une expérience simplifiée.</p>
             <p>Consultez les espaces, suivez vos demandes de réservation et retrouvez les annonces du campus.</p>
           </div>
         </section>
@@ -68,7 +69,7 @@ export function Connexion() {
           />
           <Champ
             libelle="Mot de passe"
-            type="password"
+            type={visible ? 'text' : 'password'}
             name="motDePasse"
             autoComplete="current-password"
             required
@@ -76,10 +77,15 @@ export function Connexion() {
             onChange={(e) => setMotDePasse(e.target.value)}
             erreur={champs?.champ('motDePasse')}
           />
+          <label className="afficher-mdp">
+            <input type="checkbox" checked={visible} onChange={(e) => setVisible(e.target.checked)} />
+            Afficher le mot de passe
+          </label>
           <button type="submit" className="bouton principal large" disabled={envoi}>
             {envoi ? 'Connexion…' : 'Se connecter'}
           </button>
         </form>
+        <Link className="retour-accueil" to="/">Revenir à la page d’accueil</Link>
       </div>
       </div>
     </main>
