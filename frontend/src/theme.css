@@ -234,3 +234,11 @@
   .logo-ensa { width: 7rem; height: 4.5rem; }
   .logo-usms { height: 4.5rem; max-width: 8.5rem; }
 }
+
+/* Retour à la page d'accueil */
+.page-connexion .retour-accueil { display: flex; justify-content: center; align-items: center; min-height: 3rem; margin-top: .8rem; border-radius: var(--rayon-champ); background: #0f345a; color: #fff; font-weight: 700; text-decoration: none; }
+.page-connexion .retour-accueil:hover { background: #174a7e; }
+
+/* Boutons de la confirmation centrés */
+.confirmation div { display: flex; justify-content: center; align-items: center; width: 100%; }
+.confirmation div .bouton { margin: 0; width: auto; flex: 0 0 auto; }

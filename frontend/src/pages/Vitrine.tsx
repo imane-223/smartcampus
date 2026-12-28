@@ -17,7 +17,7 @@ export function Vitrine() {
         <LogoUsms />
       </header>
       <section className="vitrine-hero">
-        <h1>Une université connectée, une expérience simplifiée.</h1>
+        <h1>Une école connectée, une expérience simplifiée.</h1>
         <p>La plateforme de l’ENSA Khouribga pour les étudiants, les enseignants et l’administration.</p>
         <Link className="vitrine-bouton" to="/connexion">Se connecter</Link>
       </section>

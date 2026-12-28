@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Navigate, useLocation } from 'react-router-dom'
+import { Link, Navigate, useLocation } from 'react-router-dom'
 import { ErreurApi, messageDe } from '../api/client'
 import { Alerte, Champ, TitrePage } from '../composants/commun'
 import { LogoEnsa, LogoUsms } from '../composants/Identite'
@@ -85,6 +85,7 @@ export function Connexion() {
             {envoi ? 'Connexion…' : 'Se connecter'}
           </button>
         </form>
+        <Link className="retour-accueil" to="/">Revenir à la page d’accueil</Link>
       </div>
       </div>
     </main>
