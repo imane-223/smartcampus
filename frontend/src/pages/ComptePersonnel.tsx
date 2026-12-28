@@ -7,7 +7,7 @@ import { useConnecte, useSession } from '../session/Session'
 
 const ESPACES = {
   ETUDIANT: { titre: 'Espace étudiant', photo: 'espace1', points: ['Consulter les salles et leurs disponibilités', 'Demander une réservation et suivre sa décision', 'Signaler un problème dans un espace', 'Lire les annonces du campus'] },
-  ENSEIGNANT: { titre: 'Espace enseignant', photo: 'espace2', points: ['Trouver une salle pour une séance ou une réunion', 'Demander une réservation et suivre sa décision', 'Signaler un problème dans un espace', 'Lire les annonces du campus'] },
+  ENSEIGNANT: { titre: 'Espace enseignant', photo: 'enseignant', points: ['Trouver une salle pour une séance ou une réunion', 'Demander une réservation et suivre sa décision', 'Signaler un problème dans un espace', 'Lire les annonces du campus'] },
   ADMINISTRATEUR: { titre: 'Espace administration', photo: 'espace3', points: ['Gérer les comptes, les espaces et les bâtiments', 'Suivre les réservations et poser des blocages', 'Traiter les signalements', 'Publier des annonces et consulter les statistiques'] },
 }
 
