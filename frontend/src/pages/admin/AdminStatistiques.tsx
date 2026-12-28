@@ -24,11 +24,11 @@ const raccourcis = [
   { libelle: '7 prochains jours', debut: 1, fin: 7 },
 ]
 const couleursEtat: Record<EtatReservation, string> = {
-  TERMINEE: '#17638a',
-  CONFIRMEE: '#187768',
-  EN_ATTENTE: '#b67823',
-  REFUSEE: '#a12a41',
-  ANNULEE: '#6a6399',
+  TERMINEE: '#174a7e',
+  CONFIRMEE: '#32966b',
+  EN_ATTENTE: '#f28c28',
+  REFUSEE: '#c8432f',
+  ANNULEE: '#8fa3bd',
 }
 
 const dateUTC = (date: string) => new Date(`${date}T00:00:00Z`)
