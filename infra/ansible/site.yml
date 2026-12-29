@@ -1,0 +1,29 @@
+---
+- name: Installer l'API
+  hosts: api
+  become: true
+  roles:
+    - api
+
+- name: Installer l'interface
+  hosts: front
+  become: true
+  roles:
+    - front
+
+- name: Vérifier l'application depuis le poste
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: Vérifier que l'interface et l'API répondent
+      ansible.builtin.uri:
+        url: "{{ front_url }}{{ item }}"
+        status_code: [200, 204]
+      register: verification
+      until: verification is succeeded
+      retries: 10
+      delay: 3
+      loop:
+        - /
+        - /api/auth/csrf

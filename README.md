@@ -111,6 +111,33 @@ npm test
 
 Le backend utilise JUnit 5 et Mockito. H2 couvre les accès simples aux notifications. Les tests d’intégration utilisent un conteneur PostgreSQL 16 afin de vérifier les migrations Flyway et les contraintes propres à PostgreSQL.
 
-Le `Jenkinsfile` attend un agent Linux avec Java 17, Node.js 22 et un moteur Docker accessible. Dans le dépôt distant, configurer la protection de `main` avec revue obligatoire et vérifications réussies. Préfixer les commits avec la clé Jira `SC-n` correspondante.
+Dans le dépôt distant, configurer la protection de `main` avec revue obligatoire et vérifications réussies. Préfixer les commits avec la clé Jira `SC-n` correspondante.
+
+## Lancer toute l’application avec Docker Compose
+
+```powershell
+docker compose up --build
+```
+
+L’interface est sur `http://localhost:8090` et relaie `/api` vers l’API. Compose utilise la même base de démonstration que `demarrer.ps1`.
+
+## Pipeline Jenkins et déploiement
+
+Le `Jenkinsfile` contient 13 étapes. Les étapes 1 à 5 construisent et testent l’application. Les étapes 6 à 11 contrôlent Terraform et Ansible sans rien créer. Jenkins demande ensuite « Appliquer le déploiement ? ». Après accord, Terraform crée le réseau, la base et deux serveurs Ubuntu, puis Ansible installe l’API et l’interface et vérifie leurs réponses. L’application déployée est sur `http://localhost:8091`.
+
+| Dossier | Contenu |
+| --- | --- |
+| `infra/terraform` | Laboratoire Nginx du TP, seulement contrôlé par Jenkins |
+| `infra/app/terraform` | Réseau, PostgreSQL et serveurs `api` et `front` |
+| `infra/ansible` | Rôles `api` et `front`, vérification finale |
+
+À préparer dans Jenkins
+
+- Un agent **Linux** installé sur la machine qui exécute Docker (sous Windows, dans WSL avec l’intégration Docker Desktop), avec JDK 17, Node.js 22, Docker, Terraform 1.10 ou plus, Ansible et `ansible-lint`.
+- L’identifiant `smartcampus-db-password`, de type texte secret. PostgreSQL ne le lit qu’à la création de son volume : le changer ensuite demande aussi de le modifier dans la base.
+- L’identifiant `smartcampus-ssh`, de type clé SSH privée sans phrase secrète, avec l’utilisateur `deploy`.
+- Les plugins Pipeline, Git, JUnit, Timestamper, Credentials Binding et SSH Credentials.
+
+L’état Terraform est conservé dans `~/.smartcampus/terraform.tfstate` du compte Jenkins. Il contient le mot de passe de la base et reste hors du dépôt.
 
 Voir [les conventions](docs/conventions.md) pour les choix de données, d’autorisation et d’horodatage.

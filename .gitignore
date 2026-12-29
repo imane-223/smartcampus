@@ -53,3 +53,7 @@ tfplan*
 *.tfvars
 *.tfvars.json
 crash.log
+
+
+# Inventaire généré par Terraform
+infra/ansible/inventory/

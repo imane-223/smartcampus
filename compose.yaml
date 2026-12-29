@@ -1,5 +1,5 @@
-# Base de données de développement uniquement.
-# L'application elle-même se lance avec ./mvnw spring-boot:run, pas dans un conteneur.
+# docker compose up --build : base, API et interface sur http://localhost:8090.
+# demarrer.ps1 ne démarre que la base : l'API et Vite tournent alors sur le poste.
 services:
   postgres:
     image: postgres:16
@@ -18,6 +18,37 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
+  api:
+    build: .
+    environment:
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_NAME: ${DB_NAME:-smartcampus_demo}
+      DB_USER: ${DB_USER:-smartcampus}
+      DB_PASSWORD: ${DB_PASSWORD:-smartcampus}
+      # Par défaut l'API n'écoute que sur 127.0.0.1 : le front ne pourrait pas la joindre.
+      SERVER_ADDRESS: 0.0.0.0
+      SMARTCAMPUS_DEMO_DATA_ENABLED: ${SMARTCAMPUS_DEMO_DATA_ENABLED:-true}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8081/actuator/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+      start_period: 30s
+
+  front:
+    build: ./frontend
+    environment:
+      API_UPSTREAM: api:8081
+    ports:
+      - "127.0.0.1:${FRONT_PORT:-8090}:80"
+    depends_on:
+      api:
+        condition: service_healthy
 
   mailpit:
     image: axllent/mailpit:v1.27.4

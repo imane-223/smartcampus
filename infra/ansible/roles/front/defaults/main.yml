@@ -1,0 +1,5 @@
+---
+# Interface produite par l'étape Build Frontend (npm run build).
+front_dist: "{{ playbook_dir }}/../../frontend/dist"
+front_racine: /var/www/smartcampus
+front_api: api:8081
