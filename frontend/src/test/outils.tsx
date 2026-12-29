@@ -156,6 +156,10 @@ export const CATALOGUE: Record<string, Reponse> = {
     { id: 3, code: 'AMPHI', nom: 'Amphithéâtre' },
   ] },
   'GET /api/batiments': { corps: [{ id: 1, nom: 'Bâtiment A' }, { id: 3, nom: 'Bâtiment C' }] },
+  'GET /api/equipements': { corps: [
+    { id: 1, code: 'VIDEOPROJECTEUR', libelle: 'Vidéoprojecteur' },
+    { id: 2, code: 'TABLEAU_BLANC', libelle: 'Tableau blanc' },
+  ] },
 }
 
 /** Rend un composant avec le routeur et la session, à l'adresse donnée. */

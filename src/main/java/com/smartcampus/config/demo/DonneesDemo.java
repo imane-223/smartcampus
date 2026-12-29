@@ -133,13 +133,13 @@ public class DonneesDemo implements ApplicationRunner {
 						null, null, null, null, null, null, null),
 						passwordEncoder.encode(MOT_DE_PASSE_ADMIN), false, maintenant),
 				new Utilisateur(new Profil(ENSEIGNANT, "Youssef", "El Amrani", Role.ENSEIGNANT,
-						"P2026001", null, null, null, "ENS-DEMO-01", "Professeur", "Informatique"),
+						"P2026001", null, null, null, "ENS-2026-01", "Professeur", "Informatique"),
 						passwordEncoder.encode(MOT_DE_PASSE_ENSEIGNANT), false, maintenant),
 				new Utilisateur(new Profil(ETUDIANTE, "Salma", "Bennani", Role.ETUDIANT,
-						"E2026001", "DEMO0001", "Génie informatique", niveau, null, null, null),
+						"E2026001", "R130000001", "Génie informatique", niveau, null, null, null),
 						passwordEncoder.encode(MOT_DE_PASSE_ETUDIANT), false, maintenant),
 				new Utilisateur(new Profil(ETUDIANT, "Omar", "Idrissi", Role.ETUDIANT,
-						"E2026002", "DEMO0002", "Réseaux et télécommunications", niveau, null, null, null),
+						"E2026002", "R130000002", "Réseaux et télécommunications", niveau, null, null, null),
 						passwordEncoder.encode(MOT_DE_PASSE_ETUDIANT), false, maintenant)));
 		return true;
 	}

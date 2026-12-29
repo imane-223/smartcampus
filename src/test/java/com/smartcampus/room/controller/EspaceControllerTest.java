@@ -121,6 +121,25 @@ class EspaceControllerTest extends IntegrationTestBase {
 	}
 
 	@Test
+	void leFiltreParEquipementExigeTousLesEquipementsDemandes() throws Exception {
+		String projecteur = videoprojecteur.getId().toString();
+		String tableau = jdbc.queryForObject("SELECT id FROM equipements WHERE code = 'TABLEAU_BLANC'", String.class);
+
+		mvc.perform(get("/api/espaces").param("equipementIds", projecteur).session(etudiant))
+			.andExpect(jsonPath("$.content[*].code").value(contains("A101", "AMPHI-1")))
+			.andExpect(jsonPath("$.totalElements").value(2));
+		mvc.perform(get("/api/espaces").param("equipementIds", projecteur + "," + tableau).session(etudiant))
+			.andExpect(jsonPath("$.content[*].code").value(contains("A101")))
+			.andExpect(jsonPath("$.content[0].equipements").value(hasSize(2)));
+		mvc.perform(get("/api/espaces").param("equipementIds", projecteur).param("capaciteMin", "100").session(etudiant))
+			.andExpect(jsonPath("$.content[*].code").value(contains("AMPHI-1")));
+		mvc.perform(get("/api/espaces").param("equipementIds", "999999").session(etudiant))
+			.andExpect(jsonPath("$.totalElements").value(0));
+		mvc.perform(get("/api/espaces").param("equipementIds", "").session(etudiant))
+			.andExpect(jsonPath("$.totalElements").value(4));
+	}
+
+	@Test
 	void lesJokersSaisisDansLaRechercheSontPrisLitteralement() throws Exception {
 		mvc.perform(get("/api/espaces").param("q", "%").session(etudiant))
 			.andExpect(jsonPath("$.content").value(hasSize(0)));

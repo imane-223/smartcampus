@@ -60,6 +60,21 @@ describe('recherche d’espaces', () => {
     expect(dernier.recherche.has('debut')).toBe(false)
   })
 
+  it('filtre par équipements, puis réinitialise', async () => {
+    const simulation = simulerApi(routes())
+    const utilisateur = userEvent.setup()
+    page()
+    await utilisateur.click(await screen.findByLabelText('Vidéoprojecteur'))
+    await utilisateur.click(screen.getByLabelText('Tableau blanc'))
+    await utilisateur.click(screen.getByRole('button', { name: 'Rechercher' }))
+
+    expect(simulation.vers('GET', '/api/espaces').at(-1)!.recherche.get('equipementIds')).toBe('1,2')
+
+    await utilisateur.click(screen.getByRole('button', { name: 'Réinitialiser' }))
+    expect(screen.getByLabelText('Vidéoprojecteur')).not.toBeChecked()
+    expect(simulation.vers('GET', '/api/espaces').at(-1)!.recherche.has('equipementIds')).toBe(false)
+  })
+
   it('convertit le créneau de disponibilité avec le décalage servi par le serveur', async () => {
     const simulation = simulerApi(routes([SALLE]))
     const utilisateur = userEvent.setup()

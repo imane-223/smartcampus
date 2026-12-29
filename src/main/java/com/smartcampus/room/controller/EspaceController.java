@@ -41,13 +41,14 @@ public class EspaceController {
 			@RequestParam(required = false) Long batimentId, @RequestParam(required = false) StatutEspace statut,
 			@RequestParam(required = false) String q, @RequestParam(required = false) java.time.Instant debut,
 			@RequestParam(required = false) java.time.Instant fin,
+			@RequestParam(required = false) java.util.Set<Long> equipementIds,
 			@RequestParam(defaultValue = "false") boolean inclureInactifs,
 			@RequestParam(defaultValue = "0") int page,
 			@RequestParam(defaultValue = "" + PageResponse.TAILLE_PAR_DEFAUT) int size,
 			@AuthenticationPrincipal UtilisateurConnecte utilisateur) {
 		return espaceService.rechercher(
 				new RechercheEspaces(type, categorieId, capaciteMin, batiment, batimentId, statut, q, debut, fin,
-						inclureInactifs, page, size),
+						equipementIds, inclureInactifs, page, size),
 				utilisateur);
 	}
 

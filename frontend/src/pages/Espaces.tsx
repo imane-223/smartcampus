@@ -43,12 +43,14 @@ export function CarteEspace({ espace, creneau }: { espace: Espace; creneau?: Cre
 export function Espaces() {
   const { regles } = useConnecte()
   const catalogue = useCatalogueEspaces()
+  const equipements = useChargement(espacesApi.equipements, 'equipements')
 
   // Ce que l'utilisateur saisit, et ce qui a été soumis : la recherche ne part qu'à la validation.
   const [categorieId, setCategorie] = useState('')
   const [capaciteMin, setCapaciteMin] = useState('')
   const [batimentId, setBatiment] = useState('')
   const [statut, setStatut] = useState<StatutEspace | ''>('')
+  const [equipementIds, setEquipements] = useState<number[]>([])
   const [q, setQ] = useState('')
   const [creneau, setCreneau] = useState<Creneau>({ date: '', debut: '', fin: '' })
   const [erreurCreneau, setErreurCreneau] = useState<string>()
@@ -62,7 +64,7 @@ export function Espaces() {
 
   function chercher(evenement: FormEvent) {
     evenement.preventDefault()
-    const filtres: FiltresEspaces = { categorieId, capaciteMin, batimentId, statut, q }
+    const filtres: FiltresEspaces = { categorieId, capaciteMin, batimentId, statut, q, equipementIds: equipementIds.join(',') }
     const partiel = Boolean(creneau.date || creneau.debut || creneau.fin)
     if (partiel && !creneauComplet(creneau)) {
       setErreurCreneau('Pour chercher par disponibilité, indiquez la date, le début et la fin.')
@@ -82,6 +84,7 @@ export function Espaces() {
     setCapaciteMin('')
     setBatiment('')
     setStatut('')
+    setEquipements([])
     setQ('')
     setCreneau({ date: '', debut: '', fin: '' })
     setErreurCreneau(undefined)
@@ -112,6 +115,29 @@ export function Espaces() {
             onChange={(e) => setCapaciteMin(e.target.value)}
           />
         </div>
+        <fieldset>
+          <legend>Équipements (l’espace doit tous les posséder)</legend>
+          <Alerte>{equipements.erreur}</Alerte>
+          {!equipements.donnees && equipements.enCours && <Chargement />}
+          <div className="cases">
+            {equipements.donnees?.map((equipement) => (
+              <label key={equipement.id}>
+                <input
+                  type="checkbox"
+                  checked={equipementIds.includes(equipement.id)}
+                  onChange={(e) =>
+                    setEquipements(
+                      e.target.checked
+                        ? [...equipementIds, equipement.id]
+                        : equipementIds.filter((id) => id !== equipement.id),
+                    )
+                  }
+                />{' '}
+                {equipement.libelle}
+              </label>
+            ))}
+          </div>
+        </fieldset>
         <fieldset>
           <legend>Disponible sur un créneau (facultatif, heure du campus)</legend>
           <SaisieCreneau regles={regles} valeur={creneau} onChange={setCreneau} facultatif />
