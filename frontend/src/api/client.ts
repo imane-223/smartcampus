@@ -1,123 +1,143 @@
-// Client HTTP unique de l'application : toute page appelle l'API par apiFetch, jamais par fetch directement.
-
-/** Corps des erreurs du backend (com.smartcampus.common.ErrorResponse). */
-export interface ErrorResponse {
-  status: number
-  error: string
-  message: string
-  path: string
-  timestamp: string
-  fields?: Record<string, string>
-  retryAt?: string
-}
-
-export class ApiError extends Error {
-  readonly status: number
-  readonly code: string
-  readonly fields?: Record<string, string>
-  readonly retryAt?: string
-
-  constructor(status: number, body: Partial<ErrorResponse> | null) {
-    super(body?.message ?? defaultMessage(status))
-    this.name = 'ApiError'
-    this.status = status
-    this.code = body?.error ?? 'UNKNOWN'
-    this.fields = body?.fields
-    this.retryAt = body?.retryAt
-  }
-}
-
-function defaultMessage(status: number): string {
-  if (status >= 500 || status === 0) {
-    return 'Le serveur ne répond pas. Réessayez dans un instant.'
-  }
-  return 'Une erreur est survenue.'
-}
-
-const CSRF_COOKIE = 'XSRF-TOKEN'
-const CSRF_HEADER = 'X-XSRF-TOKEN'
-const UNSAFE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE'])
+import type { ErreurChamp } from './types'
 
 /**
- * Lit le jeton CSRF dans le cookie, à chaque appel : il change après la connexion et la déconnexion.
- * document.cookie renvoie la valeur encodée en URL, d'où le decodeURIComponent.
+ * Erreur renvoyée par l'API, au format commun (docs/conventions.md, section 5).
+ * Le code est stable : c'est lui qu'on teste, jamais le message.
  */
-function readCsrfCookie(): string | null {
-  for (const part of document.cookie.split(';')) {
-    const [name, ...rest] = part.trim().split('=')
-    if (name === CSRF_COOKIE) {
-      return decodeURIComponent(rest.join('='))
+export class ErreurApi extends Error {
+  readonly status: number
+  readonly code: string
+  readonly champs: ErreurChamp[]
+  readonly retryAt: string | null
+
+  constructor(status: number, code: string, message: string, champs: ErreurChamp[] = [], retryAt: string | null = null) {
+    super(message)
+    this.name = 'ErreurApi'
+    this.status = status
+    this.code = code
+    this.champs = champs
+    this.retryAt = retryAt
+  }
+
+  /** Message d'erreur du champ donné, s'il y en a un. */
+  champ(nom: string): string | undefined {
+    return this.champs.find((c) => c.field === nom)?.message
+  }
+}
+
+const COOKIE_CSRF = 'XSRF-TOKEN'
+const EN_TETE_CSRF = 'X-XSRF-TOKEN'
+
+type Ecouteur = () => void
+const ecouteursSessionPerdue = new Set<Ecouteur>()
+
+/** Prévenu quand l'API répond 401 en dehors de la connexion : la session a expiré. */
+export function surSessionPerdue(ecouteur: Ecouteur): () => void {
+  ecouteursSessionPerdue.add(ecouteur)
+  return () => ecouteursSessionPerdue.delete(ecouteur)
+}
+
+function lireCookie(nom: string): string | null {
+  for (const morceau of document.cookie.split(';')) {
+    const [cle, ...valeur] = morceau.trim().split('=')
+    if (cle === nom) {
+      return decodeURIComponent(valeur.join('='))
     }
   }
   return null
 }
 
-async function csrfToken(): Promise<string | null> {
-  const existing = readCsrfCookie()
-  if (existing) {
-    return existing
+/**
+ * Le jeton CSRF est relu dans le cookie à chaque requête, jamais mis en cache : le serveur le
+ * renouvelle à la connexion. S'il manque, on demande au serveur de le déposer.
+ */
+async function jetonCsrf(forcer = false): Promise<string> {
+  let jeton = lireCookie(COOKIE_CSRF)
+  if (!jeton || forcer) {
+    await fetch('/api/auth/csrf', { credentials: 'same-origin' })
+    jeton = lireCookie(COOKIE_CSRF)
   }
-  // Pas encore de cookie (premier chargement, ou effacé au logout) : le serveur le pose
-  await fetch('/api/auth/csrf', { credentials: 'include' })
-  return readCsrfCookie()
+  return jeton ?? ''
 }
 
-/** Appelé quand une requête authentifiée reçoit 401 (session expirée). */
-let unauthorizedHandler: (() => void) | null = null
-
-export function onUnauthorized(handler: (() => void) | null): void {
-  unauthorizedHandler = handler
-}
-
-export interface ApiOptions {
-  method?: string
-  body?: unknown
-  /** false pour le login : un 401 y signifie « mauvais identifiants », pas « session expirée ». */
-  notifyUnauthorized?: boolean
-}
-
-export async function apiFetch<T>(path: string, options: ApiOptions = {}): Promise<T> {
-  const method = (options.method ?? 'GET').toUpperCase()
-  const headers: Record<string, string> = { Accept: 'application/json' }
-  if (options.body !== undefined) {
-    headers['Content-Type'] = 'application/json'
+async function versErreur(reponse: Response): Promise<ErreurApi> {
+  try {
+    const corps = await reponse.json()
+    return new ErreurApi(
+      reponse.status,
+      corps.code ?? 'ERREUR',
+      corps.message ?? 'Une erreur est survenue.',
+      corps.fieldErrors ?? [],
+      corps.retryAt ?? null,
+    )
+  } catch {
+    return new ErreurApi(reponse.status, 'ERREUR', 'Une erreur est survenue. Réessayez plus tard.')
   }
-  if (UNSAFE_METHODS.has(method)) {
-    const token = await csrfToken()
-    if (token) {
-      headers[CSRF_HEADER] = token
+}
+
+type Methode = 'GET' | 'POST' | 'PUT' | 'DELETE'
+
+export type Parametres = Record<string, string | number | boolean | null | undefined>
+
+function avecParametres(chemin: string, parametres?: Parametres): string {
+  if (!parametres) {
+    return chemin
+  }
+  const recherche = new URLSearchParams()
+  for (const [cle, valeur] of Object.entries(parametres)) {
+    if (valeur !== null && valeur !== undefined && valeur !== '') {
+      recherche.set(cle, String(valeur))
     }
   }
+  const chaine = recherche.toString()
+  return chaine ? `${chemin}?${chaine}` : chemin
+}
 
-  let response: Response
+async function requete<T>(methode: Methode, chemin: string, corps?: unknown, dejaRejouee = false): Promise<T> {
+  const enTetes: Record<string, string> = { Accept: 'application/json' }
+  if (methode !== 'GET') {
+    enTetes[EN_TETE_CSRF] = await jetonCsrf(dejaRejouee)
+  }
+  const formulaire = corps instanceof FormData
+  if (corps !== undefined && !formulaire) {
+    enTetes['Content-Type'] = 'application/json'
+  }
+
+  let reponse: Response
   try {
-    response = await fetch(path, {
-      method,
-      headers,
-      credentials: 'include',
-      body: options.body === undefined ? undefined : JSON.stringify(options.body),
+    reponse = await fetch(chemin, {
+      method: methode,
+      headers: enTetes,
+      credentials: 'same-origin',
+      body: formulaire ? corps : corps === undefined ? undefined : JSON.stringify(corps),
     })
   } catch {
-    throw new ApiError(0, null)
+    throw new ErreurApi(0, 'RESEAU', 'Le serveur est injoignable. Vérifiez votre connexion et réessayez.')
   }
 
-  if (!response.ok) {
-    if (response.status === 401 && options.notifyUnauthorized !== false) {
-      unauthorizedHandler?.()
-    }
-    throw new ApiError(response.status, await readErrorBody(response))
+  if (reponse.ok) {
+    return (reponse.status === 204 ? undefined : await reponse.json()) as T
   }
-  if (response.status === 204) {
-    return undefined as T
+
+  const erreur = await versErreur(reponse)
+  // Jeton CSRF périmé (session renouvelée dans un autre onglet...) : on en redemande un, une fois.
+  if (erreur.code === 'JETON_CSRF_INVALIDE' && !dejaRejouee) {
+    return requete<T>(methode, chemin, corps, true)
   }
-  return (await response.json()) as T
+  if (erreur.status === 401 && erreur.code === 'NON_AUTHENTIFIE') {
+    ecouteursSessionPerdue.forEach((ecouteur) => ecouteur())
+  }
+  throw erreur
 }
 
-async function readErrorBody(response: Response): Promise<Partial<ErrorResponse> | null> {
-  try {
-    return (await response.json()) as Partial<ErrorResponse>
-  } catch {
-    // Corps absent ou non JSON (proxy coupé, page d'erreur HTML...)
-    return null
-  }
+export const api = {
+  get: <T>(chemin: string, parametres?: Parametres) => requete<T>('GET', avecParametres(chemin, parametres)),
+  post: <T>(chemin: string, corps?: unknown) => requete<T>('POST', chemin, corps),
+  put: <T>(chemin: string, corps?: unknown) => requete<T>('PUT', chemin, corps),
+  delete: <T = void>(chemin: string) => requete<T>('DELETE', chemin),
+}
+
+/** Message à afficher pour une erreur quelconque. */
+export function messageDe(erreur: unknown): string {
+  return erreur instanceof ErreurApi ? erreur.message : 'Une erreur inattendue est survenue.'
 }

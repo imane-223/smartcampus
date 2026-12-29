@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: smartcampus-config
+data:
+  DB_HOST: postgres
+  DB_PORT: "5432"
+  DB_NAME: smartcampus_demo
+  DB_USER: smartcampus
+  SMARTCAMPUS_DEMO_DATA_ENABLED: "true"
+  TZ: UTC
+  SERVER_ADDRESS: "0.0.0.0"

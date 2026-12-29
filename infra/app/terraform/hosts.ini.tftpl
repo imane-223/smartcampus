@@ -1,0 +1,19 @@
+# Généré par Terraform : ne pas modifier à la main.
+%{ for nom, port in serveurs ~}
+[${nom}]
+serveur_${nom} ansible_host=127.0.0.1 ansible_port=${port}
+
+%{ endfor ~}
+[serveurs:children]
+%{ for nom, port in serveurs ~}
+${nom}
+%{ endfor ~}
+
+[serveurs:vars]
+ansible_user=deploy
+
+[all:vars]
+db_host=db
+db_name=${db_name}
+db_user=${db_user}
+front_url=http://127.0.0.1:${front_port}

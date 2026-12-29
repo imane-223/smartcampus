@@ -1,0 +1,9 @@
+---
+api_port: 8081
+api_dossier: /opt/smartcampus
+api_utilisateur: smartcampus
+# JAR produit par l'étape Build (mvnw package).
+api_jar: "{{ query('ansible.builtin.fileglob', playbook_dir ~ '/../../target/smartcampus-*.jar') | first | default('') }}"
+api_db_password: "{{ lookup('ansible.builtin.env', 'DB_PASSWORD') }}"
+# Comptes fictifs : à désactiver sur un environnement partagé.
+api_donnees_demo: true

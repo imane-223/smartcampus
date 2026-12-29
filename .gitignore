@@ -32,5 +32,28 @@ build/
 ### VS Code ###
 .vscode/
 
-# Logs
-*.log
+### Local ###
+.env
+.env.*
+!.env.example
+
+
+### Frontend ###
+node_modules/
+frontend/dist/
+frontend/.env
+frontend/.env.local
+
+
+**/.terraform/
+*.tfstate
+*.tfstate.*
+tfplan*
+*.tfplan
+*.tfvars
+*.tfvars.json
+crash.log
+
+
+# Inventaire généré par Terraform
+infra/ansible/inventory/

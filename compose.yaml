@@ -1,48 +1,67 @@
+# docker compose up --build : base, API et interface sur http://localhost:8090.
+# demarrer.ps1 ne démarre que la base : l'API et Vite tournent alors sur le poste.
 services:
-
-  db:
-    image: postgres:16-alpine
-    container_name: smartcampus-db
+  postgres:
+    image: postgres:16
+    container_name: smartcampus-postgres
     environment:
-      POSTGRES_DB: smartcampus
-      POSTGRES_USER: smartcampus
-      POSTGRES_PASSWORD: smartcampus
+      POSTGRES_DB: ${DB_NAME:-smartcampus_demo}
+      POSTGRES_USER: ${DB_USER:-smartcampus}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-smartcampus}
+      TZ: UTC
     ports:
-      - "5432:5432"
+      - "127.0.0.1:${DB_PORT:-5433}:5432"
     volumes:
-      - db-data:/var/lib/postgresql/data
+      - smartcampus-pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U smartcampus -d smartcampus"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 10s
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
 
   api:
-    image: smartcampus:1.0
     build: .
-    container_name: smartcampus-api
-    depends_on:
-      db:
-        condition: service_healthy
     environment:
-      SERVER_PORT: 8081
-      # Le service db est joignable par son nom DNS, pas par une adresse IP
-      DB_URL: jdbc:postgresql://db:5432/smartcampus
-      DB_USER: smartcampus
-      DB_PASSWORD: smartcampus
-      SMARTCAMPUS_DEMO_DATA_ENABLED: "true"
-    ports:
-      - "8090:8081"
-    volumes:
-      - app-data:/app/data
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_NAME: ${DB_NAME:-smartcampus_demo}
+      DB_USER: ${DB_USER:-smartcampus}
+      DB_PASSWORD: ${DB_PASSWORD:-smartcampus}
+      # Par défaut l'API n'écoute que sur 127.0.0.1 : le front ne pourrait pas la joindre.
+      SERVER_ADDRESS: 0.0.0.0
+      SMARTCAMPUS_DEMO_DATA_ENABLED: ${SMARTCAMPUS_DEMO_DATA_ENABLED:-true}
+    depends_on:
+      postgres:
+        condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", "wget -q -O - http://localhost:8081/actuator/health || exit 1"]
-      interval: 15s
-      timeout: 5s
-      retries: 5
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8081/actuator/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
       start_period: 30s
 
+  front:
+    build: ./frontend
+    environment:
+      API_UPSTREAM: api:8081
+    ports:
+      - "127.0.0.1:${FRONT_PORT:-8090}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+
+  mailpit:
+    image: axllent/mailpit:v1.27.4
+    profiles: ["courriels"]
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+    volumes:
+      - smartcampus-mailpit:/data
+    environment:
+      MP_DATABASE: /data/mailpit.db
+      MP_MAX_MESSAGES: 500
+
 volumes:
-  db-data:
-  app-data:
+  smartcampus-pgdata:
+  smartcampus-mailpit:

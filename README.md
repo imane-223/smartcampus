@@ -1,157 +1,143 @@
 # SmartCampus
 
-Plateforme numérique de centralisation des services universitaires
-(ENSA Khouribga, projet DevOps).
+SmartCampus réunit les espaces, les réservations, les signalements et les annonces de l’ENSA Khouribga, Université Sultan Moulay Slimane.
 
-## Stack technique
+## Démarrer dans VS Code
 
-- Java 21, Spring Boot 4.1, Maven
-- Spring Security 7 (session serveur, CSRF), Spring Data JPA, Flyway, PostgreSQL 16
-- Frontend : React + Vite + TypeScript, react-router (dossier `frontend/`)
-- Tests : JUnit 5, AssertJ, H2 en mémoire ; Vitest + Testing Library pour le frontend
-- CI : Jenkins (backend uniquement, voir plus bas)
-- Versionnement : Git / GitHub
+Prérequis
 
-## Lancer le projet
+- JDK 17 avec des données de fuseau IANA **2026c ou ultérieures**. Le wrapper Maven est fourni.
+- Node.js 22 LTS avec npm.
+- Docker Desktop avec Docker Compose pour PostgreSQL 16 et, si besoin, la boîte de test des e-mails.
 
-L'application exige désormais une base de données pour démarrer. Sans base,
-elle s'arrête au démarrage.
+Ouvrir Docker Desktop, puis ouvrir le dossier du projet dans VS Code. Créer deux terminaux PowerShell à la racine du projet.
 
-    docker compose up -d db
-    ./mvnw spring-boot:run
+| Terminal | Commande | Rôle |
+| --- | --- | --- |
+| Backend | `powershell.exe -NoProfile -File .\demarrer.ps1` | Démarre PostgreSQL au besoin et lance l’API Java sur `8081`. |
+| Frontend | `powershell.exe -NoProfile -File .\demarrer.ps1 -Service frontend` | Installe les dépendances npm si elles manquent et lance l’interface React sur `5173`. |
 
-L'application démarre sur le port 8081. Flyway crée ou met à jour le schéma à
-chaque démarrage.
+`-NoProfile` démarre PowerShell sans les réglages personnels du terminal. `-File .\demarrer.ps1` exécute le script dans le dossier courant. `-Service frontend` demande à ce script de lancer l’interface.
 
-État de santé : http://localhost:8081/actuator/health
+Garder les deux terminaux ouverts. Ouvrir [SmartCampus](http://localhost:5173) une fois le backend démarré. Pour arrêter l’application, saisir `Ctrl+C` dans chaque terminal.
 
-Connexion à la base : variables `DB_URL`, `DB_USER` et `DB_PASSWORD`. Sans ces
-variables, l'application utilise les valeurs de développement du `compose.yaml`
-(`localhost:5432`, base, utilisateur et mot de passe `smartcampus`).
+Le script cherche le conteneur `smartcampus-db` sur le poste. Sur une nouvelle installation, il démarre le PostgreSQL du `compose.yaml` sur le port hôte `5433`. Il utilise la base `smartcampus_demo`. L’ancienne base `smartcampus` utilise un schéma différent et nécessite une migration de données dédiée avant d’être utilisée par cette version.
 
-Le port 5432 doit être libre : arrêtez un éventuel PostgreSQL installé sur le poste.
+### Configuration manuelle du backend
 
-### Avec Docker
+Sur un poste sans base PostgreSQL locale, `docker compose up -d --wait postgres` démarre la base de démo. Dans un terminal à la racine du projet, configurer les identifiants de l’instance choisie, puis lancer Spring Boot.
 
-`docker run` seul ne suffit plus, car le conteneur de l'application ne trouve
-aucune base. Il faut lancer l'ensemble avec Compose :
+```powershell
+$env:DB_HOST = '127.0.0.1'
+$env:DB_PORT = '5433'
+$env:DB_NAME = 'smartcampus_demo'
+$env:DB_USER = 'smartcampus'
+# Fournir DB_PASSWORD dans ce terminal si le conteneur utilise une valeur différente.
+$env:SMARTCAMPUS_DEMO_DATA_ENABLED = 'true'
+.\mvnw.cmd spring-boot:run
+```
 
-    ./mvnw clean package
-    docker compose up -d --build
+Sous Linux, exporter les mêmes variables, puis lancer `sh ./mvnw spring-boot:run`. Spring applique les migrations Flyway et valide le schéma avec Hibernate. La vérification de santé est disponible sur `http://localhost:8081/actuator/health`.
 
-L'API est alors accessible sur http://localhost:8090.
+La garde de fuseau refuse un JDK aux données périmées. Pour une démo locale uniquement, `SMARTCAMPUS_FUSEAU_SI_ANTERIEURES=ALERTER` permet de démarrer avec un avertissement. Le calcul des horaires peut être décalé dans ce mode.
 
-## Lancer le frontend
+### Frontend
 
-Prérequis : Node.js 20 ou plus, et **le backend démarré**.
+Dans un autre terminal
 
-Vite relaie `/api` vers le backend (proxy) : le frontend et l'API partagent la même
-origine, donc ni CORS ni souci de cookie. La cible du proxy dépend de la façon dont
-l'API tourne :
+```powershell
+cd frontend
+npm ci
+npm run dev
+```
 
-| API lancée par | Port de l'API | Avant `npm run dev` |
-|---|---|---|
-| `./mvnw spring-boot:run` (base seule en Docker) | 8081 | rien : c'est la cible par défaut |
-| `docker compose up -d` (pile complète) | 8090 | `VITE_API_TARGET=http://localhost:8090` |
+Ouvrir [SmartCampus](http://localhost:5173). Vite relaie `/api` vers `http://127.0.0.1:8081`. Pour un backend sur un autre port, renseigner `VITE_API_TARGET` dans `frontend/.env.local` puis relancer Vite. En déploiement, servir le contenu de `frontend/dist` et relayer `/api` sur la même origine.
 
-Les deux ports diffèrent parce que `compose.yaml` publie le port 8081 du conteneur
-sur le port **8090** de la machine. Changez donc la variable, jamais `vite.config.ts`.
+## Notifications par e-mail
 
-**API en local** (mode de développement courant) :
+Pour tester l’envoi avec les comptes fictifs, lancer cette variante dans le terminal backend.
 
-    docker compose up -d db
-    SMARTCAMPUS_DEMO_DATA_ENABLED=true ./mvnw spring-boot:run
-    cd frontend && npm install && npm run dev
+```powershell
+powershell.exe -NoProfile -File .\demarrer.ps1 -CourrielsLocaux
+```
 
-**API en Docker** :
+Ouvrir la [boîte Mailpit](http://localhost:8025). Par exemple, se connecter comme étudiant, déposer un signalement puis l’ouvrir en administration et changer son statut. Le premier e-mail est destiné à l’administration. Le second est destiné à l’étudiant. Les deux restent dans Mailpit. La commande frontend est la même.
 
-    docker compose up -d
-    cd frontend
-    VITE_API_TARGET=http://localhost:8090 npm run dev
+Pour un environnement institutionnel, désactiver les données de démonstration et définir dans l’environnement du backend `SMARTCAMPUS_COURRIEL_ENABLED=true`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_FROM`, `SMTP_USER` et `SMTP_PASSWORD`. Les valeurs par défaut sont le port `587`, l’authentification (`SMTP_AUTH=true`) et STARTTLS obligatoire (`SMTP_TLS=true`). Utiliser une adresse d’expédition autorisée par le serveur SMTP de l’établissement. Conserver le mot de passe dans les secrets de l’environnement de déploiement.
 
-Sous PowerShell, définissez la variable avant de lancer Vite :
+Les notifications de réservation et de signalement restent disponibles dans l’application. Quand les e-mails sont activés, les nouvelles notifications sont mises en file dans PostgreSQL et les échecs SMTP sont réessayés jusqu’à cinq tentatives.
 
-    $env:VITE_API_TARGET="http://localhost:8090"
-    npm run dev
+## Comptes fictifs de démonstration
 
-L'interface est sur http://localhost:5173. Connectez-vous avec un compte de
-démonstration (voir plus bas), par exemple `etudiant@usms.ac.ma` / `Demo2026!`.
-Si le proxy affiche `ECONNREFUSED`, c'est que l'API ne tourne pas sur le port visé.
+| Rôle | Courriel | Mot de passe |
+| --- | --- | --- |
+| Administrateur | `admin@usms.ma` | `Admin-Demo-2026` |
+| Enseignant | `youssef.elamrani@usms.ma` | `Prof-Demo-2026` |
+| Étudiante | `salma.bennani@usms.ma` | `Etudiant-Demo-2026` |
+| Étudiant | `omar.idrissi@usms.ma` | `Etudiant-Demo-2026` |
 
-Le port 5173 doit être libre : Vite s'arrête plutôt que de prendre un autre port.
+Le script active le mode démo pour la base locale. Les comptes et les espaces sont chargés sur les tables vides. Le jeu d’activité est chargé une fois si les comptes et les salles de démo sont présents. Il ajoute des réservations dans plusieurs salles sur les 30 derniers jours et les sept jours à venir, 12 signalements et trois annonces. Les exemples portent la mention `[Démo]`. Ouvrir **Administration → Tableau de bord** pour voir ces données dans les statistiques.
 
-Autres commandes, dans `frontend/` :
+Les comptes existants de la version V3 gardent leur identifiant et leur hachage. V5 normalise leur adresse vers `@usms.ma`, avec un alias unique si le courriel cible existe déjà. Vérifier et corriger ces adresses dans **Comptes** avant toute utilisation avec des comptes institutionnels. Désactiver le mode démo sur un environnement hébergé ou commun.
 
-    npm run test     # tests Vitest
-    npm run build    # vérification TypeScript + build de production dans dist/
-    npm run lint     # oxlint
+## Parcours
 
-**Limite connue :** Jenkins n'a pas Node. Le frontend n'est donc ni construit ni
-testé par le pipeline : lancez `npm run test` et `npm run build` avant chaque PR.
-Intégrer le frontend au pipeline (et le conteneuriser) fera l'objet d'un ticket ultérieur.
+| Module | Dans l’application |
+| --- | --- |
+| Comptes | Création unitaire, import CSV UTF-8, édition des rôles, désactivation, réinitialisation et changement du mot de passe. Le mot de passe temporaire est changé à la première connexion. |
+| Espaces | Recherche par catégorie, bâtiment, capacité, statut et disponibilité. L’administration crée et modifie les espaces et distingue actif, maintenance et archivé. |
+| Catégories et bâtiments | Ajout, modification et suppression depuis **Administration → Catégories et bâtiments**. Réaffecter les espaces associés avant une suppression. |
+| Réservations | Demande motivée, décision par un autre administrateur si le demandeur est lui-même administrateur, historique et annulation avec motif. Le premier créneau confirmé fait refuser les demandes concurrentes. Les délais initiaux sont de 8 h, 30 jours et 24 h pour l’annulation par le demandeur. |
+| Blocages | Aperçu des réservations touchées puis confirmation. Les réservations confirmées concernées sont annulées et leurs auteurs reçoivent une notification. La levée conserve le blocage dans l’historique. |
+| Signalements | Saisie et suivi par étudiant ou enseignant. Traitement, commentaires et notifications dans l’application. |
+| Annonces | Publication, modification et retrait par l’administration. Une fiche PDF facultative de 5 Mo maximum peut être ajoutée, remplacée ou retirée. Les destinataires des annonces en cours peuvent la télécharger. |
+| Tableau de bord | Demandes en attente, sept jours à venir, signalements ouverts, période, salle, statut, taux de refus et export CSV. |
+| Paramètres | Modification des horaires, délais et limites depuis l’administration. |
 
-## Comptes de démonstration
+Les deux logos repris dans `frontend/public/identite` proviennent des fichiers `logo_ENSA.png` et `logo_USMS.webp` fournis dans le projet. Les couleurs de l’interface sont définies dans `frontend/src/styles.css`.
 
-Données fictives, créées au démarrage **uniquement** si la propriété
-`smartcampus.demo-data.enabled` vaut `true` (variable d'environnement
-`SMARTCAMPUS_DEMO_DATA_ENABLED`). Elle est **désactivée par défaut**, et ne doit
-jamais être activée en production : les mots de passe ci-dessous sont publics.
+## Partager avec l’équipe
 
-- Le `compose.yaml` l'active pour la pile Docker locale.
-- En local, sans Docker : `SMARTCAMPUS_DEMO_DATA_ENABLED=true ./mvnw spring-boot:run`.
-- L'initialisation est idempotente : un compte déjà présent n'est ni recréé ni modifié.
+Le code source, les migrations Flyway, les logos, le wrapper Maven, le fichier `package-lock.json`, Docker Compose et le `Jenkinsfile` permettent à chaque membre de préparer son environnement. Partager ces fichiers dans le dépôt Git de l’équipe en s’appuyant sur le `.gitignore`. Chaque membre peut lancer sa propre base de démonstration. Garder les dépendances locales (`node_modules`, `target`), les sauvegardes PostgreSQL et les secrets SMTP hors du dépôt.
 
-| Rôle | E-mail | Mot de passe | État |
-|---|---|---|---|
-| Étudiant | `etudiant@usms.ac.ma` | `Demo2026!` | actif |
-| Enseignant | `prof@usms.ma` | `Demo2026!` | actif |
-| Administrateur | `admin@ensakh.ma` | `Demo2026!` | actif |
-| Étudiant | `ancien@usms.ac.ma` | `Demo2026!` | désactivé |
+## Vérifications et intégration continue
 
-## Authentification (API)
+```powershell
+.\mvnw.cmd test
+cd frontend
+npm run build
+npm test
+```
 
-Session serveur et cookie `JSESSIONID`, protégés par un jeton CSRF (cookie
-`XSRF-TOKEN`, renvoyé dans l'en-tête `X-XSRF-TOKEN` sur chaque POST, PUT, PATCH et DELETE).
+Le backend utilise JUnit 5 et Mockito. H2 couvre les accès simples aux notifications. Les tests d’intégration utilisent un conteneur PostgreSQL 16 afin de vérifier les migrations Flyway et les contraintes propres à PostgreSQL.
 
-| Méthode | URL | Accès | Réponse |
-|---|---|---|---|
-| GET | `/api/auth/csrf` | public | 200, pose le cookie `XSRF-TOKEN` |
-| POST | `/api/auth/login` | public + CSRF | 200 utilisateur, 401 `ErrorResponse`, 400 si champ vide |
-| GET | `/api/auth/me` | connecté | 200 utilisateur, sinon 401 |
-| POST | `/api/auth/logout` | CSRF | 204, la session est invalidée |
-| GET | `/actuator/health` | public | 200 `UP` (healthcheck Docker) |
+Dans le dépôt distant, configurer la protection de `main` avec revue obligatoire et vérifications réussies. Préfixer les commits avec la clé Jira `SC-n` correspondante.
 
-Après 5 échecs consécutifs, un compte est verrouillé 15 minutes. Le message
-`ACCOUNT_LOCKED` n'apparaît que si le mot de passe saisi est correct, comme pour un
-compte désactivé : sinon, la réponse reste « E-mail ou mot de passe incorrect. ».
+## Lancer toute l’application avec Docker Compose
 
-Exemple avec curl, sur la pile Docker (port 8090) :
+```powershell
+docker compose up --build
+```
 
-    curl -c jar -b jar http://localhost:8090/api/auth/csrf
-    TOKEN=$(grep XSRF-TOKEN jar | awk '{print $7}')
-    curl -c jar -b jar -H "X-XSRF-TOKEN: $TOKEN" -H "Content-Type: application/json" \
-         -d '{"courriel":"etudiant@usms.ac.ma","motDePasse":"Demo2026!"}' \
-         http://localhost:8090/api/auth/login
-    curl -b jar http://localhost:8090/api/auth/me
+L’interface est sur `http://localhost:8090` et relaie `/api` vers l’API. Compose utilise la même base de démonstration que `demarrer.ps1`.
 
-Le jeton CSRF change après la connexion : relisez-le dans `jar` avant le POST suivant.
+## Pipeline Jenkins et déploiement
 
-## Tests
+Le `Jenkinsfile` contient 13 étapes. Les étapes 1 à 5 construisent et testent l’application. Les étapes 6 à 11 contrôlent Terraform et Ansible sans rien créer. Jenkins demande ensuite « Appliquer le déploiement ? ». Après accord, Terraform crée le réseau, la base et deux serveurs Ubuntu, puis Ansible installe l’API et l’interface et vérifie leurs réponses. L’application déployée est sur `http://localhost:8091`.
 
-    ./mvnw clean package
+| Dossier | Contenu |
+| --- | --- |
+| `infra/terraform` | Laboratoire Nginx du TP, seulement contrôlé par Jenkins |
+| `infra/app/terraform` | Réseau, PostgreSQL et serveurs `api` et `front` |
+| `infra/ansible` | Rôles `api` et `front`, vérification finale |
 
-Les tests n'ont pas besoin de PostgreSQL. Ils utilisent le profil `test` : une base
-H2 en mémoire en mode PostgreSQL, sur laquelle Flyway exécute les vraies migrations,
-puis Hibernate vérifie les entités (`ddl-auto=validate`).
+À préparer dans Jenkins
 
-**Limite connue :** H2 n'est pas PostgreSQL. Une migration qui utilise une
-fonction propre à PostgreSQL passerait mal sur H2, et un comportement propre à
-PostgreSQL n'est pas testé. Le bon outil est Testcontainers (tests sur un vrai
-PostgreSQL 16 dans Docker). Il fera l'objet d'un ticket ultérieur. En attendant,
-les migrations doivent rester en SQL portable : voir
-[docs/conventions.md](docs/conventions.md).
+- Un agent **Linux** installé sur la machine qui exécute Docker (sous Windows, dans WSL avec l’intégration Docker Desktop), avec JDK 17, Node.js 22, Docker, Terraform 1.10 ou plus, Ansible et `ansible-lint`.
+- L’identifiant `smartcampus-db-password`, de type texte secret. PostgreSQL ne le lit qu’à la création de son volume : le changer ensuite demande aussi de le modifier dans la base.
+- L’identifiant `smartcampus-ssh`, de type clé SSH privée sans phrase secrète, avec l’utilisateur `deploy`.
+- Les plugins Pipeline, Git, JUnit, Timestamper, Credentials Binding et SSH Credentials.
 
-## Conventions d'équipe
+L’état Terraform est conservé dans `~/.smartcampus/terraform.tfstate` du compte Jenkins. Il contient le mot de passe de la base et reste hors du dépôt.
 
-Organisation des packages, migrations, nommage, DTO, erreurs : voir
-[docs/conventions.md](docs/conventions.md).
+Voir [les conventions](docs/conventions.md) pour les choix de données, d’autorisation et d’horodatage.

@@ -1,0 +1,5 @@
+---
+- name: Redémarrer l'API
+  ansible.builtin.sysvinit:
+    name: smartcampus-api
+    state: restarted

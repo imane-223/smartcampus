@@ -1,15 +1,27 @@
 package com.smartcampus;
 
-import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.ActiveProfiles;
+import static org.assertj.core.api.Assertions.assertThat;
 
-@SpringBootTest
-@ActiveProfiles("test")
-class SmartcampusApplicationTests {
+import java.time.Clock;
+import java.time.ZoneOffset;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+
+class SmartcampusApplicationTests extends IntegrationTestBase {
+
+	@Autowired
+	Clock clock;
 
 	@Test
-	void contextLoads() {
+	void leContexteDemarreSurUnPostgresql16() {
+		String version = jdbc.queryForObject("SHOW server_version", String.class);
+		assertThat(version).startsWith("16.");
+	}
+
+	@Test
+	void lHorlogeApplicativeEstEnUtc() {
+		assertThat(clock.getZone()).isEqualTo(ZoneOffset.UTC);
 	}
 
 }

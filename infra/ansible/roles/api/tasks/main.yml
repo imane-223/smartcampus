@@ -1,0 +1,74 @@
+---
+- name: Vérifier le JAR et le mot de passe de la base
+  ansible.builtin.assert:
+    that:
+      - api_jar | length > 0
+      - api_db_password | length > 0
+    fail_msg: Compiler l'API (mvnw package) et définir DB_PASSWORD avant le déploiement.
+    quiet: true
+
+- name: Installer Java 17
+  ansible.builtin.apt:
+    name: openjdk-17-jre-headless
+    install_recommends: false
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Créer l'utilisateur système de l'API
+  ansible.builtin.user:
+    name: "{{ api_utilisateur }}"
+    system: true
+    create_home: false
+    shell: /usr/sbin/nologin
+
+- name: Créer le dossier de l'API
+  ansible.builtin.file:
+    path: "{{ api_dossier }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Copier le JAR
+  ansible.builtin.copy:
+    src: "{{ api_jar }}"
+    dest: "{{ api_dossier }}/app.jar"
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Redémarrer l'API
+
+- name: Écrire la configuration de l'API
+  ansible.builtin.template:
+    src: api.env.j2
+    dest: "{{ api_dossier }}/api.env"
+    owner: root
+    group: root
+    mode: "0600"
+  no_log: true
+  notify: Redémarrer l'API
+
+- name: Installer le script de service
+  ansible.builtin.template:
+    src: smartcampus-api.j2
+    dest: /etc/init.d/smartcampus-api
+    owner: root
+    group: root
+    mode: "0755"
+  notify: Redémarrer l'API
+
+- name: Appliquer les changements maintenant
+  ansible.builtin.meta: flush_handlers
+
+- name: Démarrer l'API
+  ansible.builtin.sysvinit:
+    name: smartcampus-api
+    state: started
+
+- name: Attendre que l'API soit en bonne santé
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:{{ api_port }}/actuator/health"
+  register: api_sante
+  until: api_sante is succeeded
+  retries: 30
+  delay: 4

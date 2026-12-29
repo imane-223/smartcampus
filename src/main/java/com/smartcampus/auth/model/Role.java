@@ -1,29 +1,30 @@
 package com.smartcampus.auth.model;
 
+/**
+ * Profils de l'application. Tous utilisent le domaine institutionnel.
+ */
 public enum Role {
-    STUDENT("usms.ac.ma"),
-    TEACHER("usms.ma"),
-    ADMIN("ensakh.ma");
 
-    private final String emailDomain;
+	ETUDIANT,
+	ENSEIGNANT,
+	ADMINISTRATEUR;
 
-    Role(String emailDomain) {
-        this.emailDomain = emailDomain;
-    }
+	public static final String DOMAINE = "usms.ma";
+	private static final java.util.regex.Pattern COURRIEL =
+			java.util.regex.Pattern.compile("[^@\\s]+@usms[.]ma");
 
-    public String getEmailDomain() {
-        return emailDomain;
-    }
+	public String domaine() {
+		return DOMAINE;
+	}
 
-    public boolean acceptsEmail(String email) {
-        if (email == null) {
-            return false;
-        }
-        return email.toLowerCase().endsWith("@" + emailDomain);
-    }
+	/** Vrai si le courriel normalisé appartient au domaine institutionnel. */
+	public static boolean courrielInstitutionnel(String courriel) {
+		return courriel != null && COURRIEL.matcher(courriel).matches();
+	}
 
-    /** Autorité Spring Security correspondante : ROLE_STUDENT, ROLE_TEACHER, ROLE_ADMIN. */
-    public String authority() {
-        return "ROLE_" + name();
-    }
+	/** Nom de l'autorité Spring Security correspondante. */
+	public String autorite() {
+		return "ROLE_" + name();
+	}
+
 }

@@ -1,2 +1,7 @@
 /mvnw text eol=lf
 *.cmd text eol=crlf
+Dockerfile text eol=lf
+*.sh text eol=lf
+*.j2 text eol=lf
+*.tftpl text eol=lf
+*.template text eol=lf

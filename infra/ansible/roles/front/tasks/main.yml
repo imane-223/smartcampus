@@ -1,0 +1,55 @@
+---
+- name: Installer Nginx
+  ansible.builtin.apt:
+    name: nginx
+    install_recommends: false
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Créer le dossier de l'interface
+  ansible.builtin.file:
+    path: "{{ front_racine }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Copier l'interface compilée
+  ansible.builtin.copy:
+    src: "{{ front_dist }}/"
+    dest: "{{ front_racine }}/"
+    owner: root
+    group: root
+    mode: "0644"
+    directory_mode: "0755"
+
+- name: Configurer le site
+  ansible.builtin.template:
+    src: smartcampus.conf.j2
+    dest: /etc/nginx/sites-available/smartcampus
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Recharger Nginx
+
+- name: Activer le site
+  ansible.builtin.file:
+    src: /etc/nginx/sites-available/smartcampus
+    dest: /etc/nginx/sites-enabled/smartcampus
+    state: link
+  notify: Recharger Nginx
+
+- name: Retirer le site par défaut
+  ansible.builtin.file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+  notify: Recharger Nginx
+
+- name: Contrôler la configuration de Nginx
+  ansible.builtin.command: nginx -t
+  changed_when: false
+
+- name: Démarrer Nginx
+  ansible.builtin.sysvinit:
+    name: nginx
+    state: started

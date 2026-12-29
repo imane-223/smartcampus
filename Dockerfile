@@ -1,17 +1,22 @@
-# Image de base : un JRE 21 suffit pour executer le JAR (pas besoin du JDK)
-FROM eclipse-temurin:21-jre-alpine
-
-# Dossier de travail dans le conteneur
+# ---------- Étape 1 : compilation ----------
+FROM eclipse-temurin:17-jdk AS build
 WORKDIR /app
 
-# Dossier des donnees persistantes (monte par un volume)
-RUN mkdir -p /app/data
+COPY .mvn .mvn
+COPY mvnw pom.xml ./
+# mvnw peut avoir des fins de ligne Windows (CRLF) : on les corrige
+RUN sed -i 's/\r$//' mvnw && chmod +x mvnw
+RUN ./mvnw -B -q dependency:go-offline
 
-# Copie du JAR produit par Maven ou par Jenkins
-COPY target/smartcampus-0.0.1-SNAPSHOT.jar app.jar
+COPY src src
+# Les tests d'intégration utilisent Testcontainers (Docker) : on les saute ici
+RUN ./mvnw -B -DskipTests package && cp target/smartcampus-*.jar /app/app.jar
 
-# Port utilise par l'application a l'interieur du conteneur
+# ---------- Étape 2 : exécution ----------
+FROM eclipse-temurin:17-jre
+WORKDIR /app
+COPY --from=build /app/app.jar app.jar
+ARG APP_VERSION=1.0
+ENV APP_VERSION=${APP_VERSION}
 EXPOSE 8081
-
-# Commande lancee au demarrage
-ENTRYPOINT ["java", "-jar", "/app/app.jar"]
+ENTRYPOINT ["java", "-jar", "app.jar"]
