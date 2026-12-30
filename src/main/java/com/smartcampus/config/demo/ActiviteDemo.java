@@ -108,7 +108,7 @@ class ActiviteDemo {
 				SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
 				WHERE NOT EXISTS (SELECT 1 FROM blocages WHERE espace_id = ? AND leve_le IS NULL AND fin > ? AND debut < ?)
 				ON CONFLICT DO NOTHING
-				""", espace, participant, Timestamp.from(debut), fin, "[Démo] " + motif, statut, creeLe,
+				""", espace, participant, Timestamp.from(debut), fin, motif, statut, creeLe,
 				annulee ? annuleeLe : decidee ? decideLe : creeLe, decidee ? admin : null, decideLe,
 				statut.equals("REFUSEE") ? "Créneau indisponible pour cette activité." : null,
 				annulee ? participant : null, annuleeLe, annulee ? "Atelier reporté." : null,
@@ -130,7 +130,7 @@ class ActiviteDemo {
 					INSERT INTO signalements (espace_id, signale_par, categorie, titre, description, statut,
 					    traite_par, cree_le, modifie_le, ferme_le) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 					""", espaces.get(i % espaces.size()), participants.get(i % participants.size()),
-					categories.get(i % categories.size()), "[Démo] " + titres.get(i),
+					categories.get(i % categories.size()), titres.get(i),
 					"Exemple de signalement pour visualiser le suivi des interventions.", statut,
 					statut.equals("OUVERT") ? null : admin, creeLe, modifieLe, statut.equals("FERME") ? modifieLe : null);
 		}
@@ -141,11 +141,11 @@ class ActiviteDemo {
 		Timestamp expire = Timestamp.from(maintenant.plus(21, ChronoUnit.DAYS));
 		jdbc.update("""
 				INSERT INTO annonces (auteur_id, titre, contenu, public_type, public_valeur, publiee_le, expire_le, cree_le)
-				VALUES (?, '[Démo] Forum des clubs', 'Découvrez les activités et les associations du campus.',
+				VALUES (?, 'Forum des clubs', 'Découvrez les activités et les associations du campus.',
 				    'CAMPUS', NULL, ?, ?, ?),
-				(?, '[Démo] Ateliers de révision', 'Consultez les salles disponibles pour vos séances de travail.',
+				(?, 'Ateliers de révision', 'Consultez les salles disponibles pour vos séances de travail.',
 				    'ROLE', 'ETUDIANT', ?, ?, ?),
-				(?, '[Démo] Réunions pédagogiques', 'Pensez à réserver une salle pour votre prochaine réunion.',
+				(?, 'Réunions pédagogiques', 'Pensez à réserver une salle pour votre prochaine réunion.',
 				    'ROLE', 'ENSEIGNANT', ?, ?, ?)
 				""", admin, publiee, expire, publiee, admin, publiee, expire, publiee, admin, publiee, expire, publiee);
 	}

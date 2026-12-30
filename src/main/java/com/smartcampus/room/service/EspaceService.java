@@ -28,7 +28,10 @@ import com.smartcampus.room.model.StatutEspace;
 import com.smartcampus.room.repository.EquipementRepository;
 import com.smartcampus.room.repository.EspaceRepository;
 
+import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.criteria.Root;
+import jakarta.persistence.criteria.Subquery;
 
 @Service
 public class EspaceService {
@@ -220,6 +223,14 @@ public class EspaceService {
 			if (recherche.batiment() != null && !recherche.batiment().isBlank()) {
 				predicats.add(cb.equal(cb.lower(root.get("batiment").get("nom")),
 						recherche.batiment().strip().toLowerCase(Locale.ROOT)));
+			}
+			if (recherche.equipementIds() != null && !recherche.equipementIds().isEmpty()) {
+				// L'espace doit posséder tous les équipements demandés, pas seulement l'un d'eux.
+				Subquery<Long> possedes = query.subquery(Long.class);
+				Root<Espace> espace = possedes.correlate(root);
+				Join<Espace, Equipement> equipement = espace.join("equipements");
+				possedes.select(cb.count(equipement)).where(equipement.get("id").in(recherche.equipementIds()));
+				predicats.add(cb.equal(possedes, (long) recherche.equipementIds().size()));
 			}
 			if (recherche.q() != null && !recherche.q().isBlank()) {
 				String motif = "%" + echapperLike(recherche.q().strip().toLowerCase(Locale.ROOT)) + "%";

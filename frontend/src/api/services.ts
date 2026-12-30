@@ -48,6 +48,8 @@ export interface FiltresEspaces extends Parametres {
   q?: string
   debut?: string
   fin?: string
+  /** Identifiants séparés par des virgules : l'espace doit posséder tous ces équipements. */
+  equipementIds?: string
   inclureInactifs?: boolean
   page?: number
   size?: number

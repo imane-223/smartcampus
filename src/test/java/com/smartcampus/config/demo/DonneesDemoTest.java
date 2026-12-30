@@ -94,6 +94,17 @@ class DonneesDemoTest extends IntegrationTestBase {
 	}
 
 	@Test
+	void lesDonneesAfficheesNePortentPasLaMentionDemo() {
+		chargeur(new MockEnvironment()).charger();
+
+		assertThat(jdbc.queryForList("""
+				SELECT motif FROM reservations UNION ALL SELECT titre FROM signalements
+				UNION ALL SELECT titre FROM annonces
+				UNION ALL SELECT concat_ws(' ', code_massar, code_enseignant) FROM utilisateurs
+				""", String.class)).isNotEmpty().noneMatch(texte -> texte.toLowerCase().matches(".*d[ée]mo.*"));
+	}
+
+	@Test
 	void lesMotsDePasseDocumentesPermettentDeSeConnecter() throws Exception {
 		chargeur(new MockEnvironment()).charger();
 
